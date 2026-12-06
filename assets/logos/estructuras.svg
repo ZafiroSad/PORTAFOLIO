@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect x="10" y="10" width="100" height="100" rx="24" fill="#111822" stroke="#0a84ff" stroke-opacity=".5" stroke-width="2.5"/>
+  <!-- Portico sismorresistente NSR-10 + envolvente de momento -->
+  <path d="M32 88 V34 H88 V88" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 88 H40 M80 88 H96" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 34 C46 58, 74 58, 88 34" stroke="#38bdf8" stroke-width="3" fill="#0a84ff" fill-opacity=".2" stroke-linecap="round"/>
+  <circle cx="32" cy="34" r="3.5" fill="#38bdf8"/>
+  <circle cx="88" cy="34" r="3.5" fill="#38bdf8"/>
+</svg>

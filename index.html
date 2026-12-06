@@ -102,8 +102,8 @@
   --base-2: #09090b;
   --tinta:  #f7f8fa;
   --n-200:  #dfe1e8;
-  --tenue:  #adb0bb;
-  --debil:  #797d8a;
+  --tenue:  #c6c9d4;
+  --debil:  #969aa8;
 
   --linea:        rgba(255,255,255,.10);
   --linea-fuerte: rgba(255,255,255,.26);
@@ -112,9 +112,9 @@
      el de una superficie en reposo, el de la misma al señalarla, y el filo
      claro de arriba. Tenerlos aqui es lo que permite que exista el modo
      claro sin ir regla por regla. */
-  --relleno:      var(--relleno);
-  --relleno-alto: var(--relleno-alto);
-  --filo-alto:    var(--filo-alto);
+  --relleno:      rgba(255,255,255,.045);
+  --relleno-alto: rgba(255,255,255,.09);
+  --filo-alto:    rgba(255,255,255,.16);
   --sombra-honda: rgba(0,0,0,.55);
   /* Resplandores: en claro no pueden ser blancos o no existen. */
   --halo:         rgba(255,255,255,.25);
@@ -134,7 +134,7 @@
               rgba(255,255,255,.028) 44%,
               var(--relleno) 100%);
   --v-borde: rgba(255,255,255,.11);
-  --v-blur:  blur(16px) saturate(175%);   /* 26px se veia igual y costaba el doble */
+  --v-blur:  blur(10px);
   --v-filo:  inset 0 1px 0 var(--filo-alto),
              inset 0 -1px 0 var(--relleno),
              inset 1px 0 0 var(--relleno),
@@ -156,8 +156,7 @@
   --suave:  cubic-bezier(.4, 0, .2, 1);
   --resorte: cubic-bezier(.34, 1.56, .64, 1);
 
-  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-          "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sans: "Century Gothic", CenturyGothic, AppleGothic, "Trebuchet MS", system-ui, -apple-system, sans-serif;
   --mono: ui-monospace, "Cascadia Code", "Fira Code", "JetBrains Mono",
           Consolas, monospace;
 }
@@ -358,6 +357,17 @@ body.bloqueado .masa { animation-play-state:paused; }
    permite saltar de seccion sin volver arriba. */
 .barra.compacta { --k:.78; opacity:.84; }
 .barra.compacta:hover, .barra.compacta:focus-within { --k:1; opacity:1; }
+/* Tarjetas estaticas de seccion: conservan borde, filo y reflejo sin costoso backdrop-filter sobre WebGL */
+.app-ficha.vidrio, .enlace.vidrio, .datos-caja.vidrio {
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+  background:linear-gradient(148deg, rgba(28,30,38,.86), rgba(18,20,26,.82) 44%, rgba(24,26,33,.86));
+}
+:root.claro .app-ficha.vidrio, :root.claro .enlace.vidrio, :root.claro .datos-caja.vidrio {
+  background:linear-gradient(148deg, rgba(255,255,255,.90), rgba(255,255,255,.76) 44%, rgba(255,255,255,.86));
+}
+.btn-todos.vidrio, .ficha-barra.vidrio {
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+}
 .marca { display:flex; align-items:center; gap:.55rem; padding:.4rem .2rem; }
 .marca span.rotulo {
   font-family:var(--mono); font-size:.63rem; font-weight:700; letter-spacing:.22em;
@@ -367,14 +377,13 @@ body.bloqueado .masa { animation-play-state:paused; }
    siga leyendose "en vivo". */
 .marca .iso {
   width:17px; height:17px; flex:none; color:var(--tinta);
-  filter:drop-shadow(0 0 0 rgba(255,255,255,0));
   animation:latirIso 4.2s var(--suave) infinite;
   transition:transform .5s var(--salida);
 }
 .marca:hover .iso { transform:translateX(2px); }
 @keyframes latirIso {
-  0%,100% { filter:drop-shadow(0 0 0 rgba(255,255,255,0)) }
-  50%     { filter:drop-shadow(0 0 6px var(--brillo-marca)) } }
+  0%,100% { opacity:.72 }
+  50%     { opacity:1 } }
 
 /* El indicador liquido se desliza bajo el enlace activo en vez de que
    cada enlace pinte su propia caja: es un solo objeto que viaja. */
@@ -566,8 +575,8 @@ html.puerta { overflow:hidden; }
   /* Se aleja mientras se disuelve. Apagarse a secas se lee como que algo
      se apago; alejarse se lee como que la pagina viene hacia delante. */
   }
-.mascara-marca.abierta .marca-entrada { animation:alejarMarca 1.9s var(--salida) .1s forwards; }
-@keyframes alejarMarca { to { transform:scale(1.09); filter:blur(7px) } }
+.mascara-marca.abierta .marca-entrada { animation:alejarMarca 1.5s var(--salida) .08s forwards; will-change:transform, opacity; }
+@keyframes alejarMarca { to { transform:scale(1.07); opacity:0 } }
 /* El boton de la puerta */
 .btn-puerta { position:absolute; left:50%; bottom:max(9vh,3rem); translate:-50% 0; z-index:2;
   display:inline-flex; align-items:center; gap:.9rem; padding:.62rem .62rem .62rem 1.5rem;
@@ -632,10 +641,10 @@ html.puerta { overflow:hidden; }
    mueve. */
 .letra {
   display:inline-block; color:var(--tinta);
-  opacity:0; transform:translateY(.34em) rotate(2.5deg); filter:blur(13px);
+  opacity:0; transform:translateY(.34em) rotate(2.5deg);
   animation:asentarLetra .95s var(--salida) forwards;
 }
-@keyframes asentarLetra { to { opacity:1; transform:none; filter:blur(0) } }
+@keyframes asentarLetra { to { opacity:1; transform:none } }
 
 /* El brillo que recorre la palabra una vez asentada */
 .titular { position:relative; }
@@ -665,7 +674,7 @@ html.puerta { overflow:hidden; }
    que sustituye a las masas de color. Su vena luminosa pasa por detras del
    titulo de la seccion que se esta leyendo (assets/seda.js + el script al final). */
 .seda-fondo { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:0; pointer-events:none; }
-.masa { display:none; }
+.masa { display:none; animation:none !important; }
 /* LA PUERTA: mientras espera, solo se ve el logo sobre la estela */
 html.puerta .lienzo, html.puerta .barra, html.puerta .fono-nav, html.puerta .avance { opacity:0; pointer-events:none; }
 html.abierto .lienzo { animation:aparecerPagina 1.5s var(--suave) .15s backwards; }
@@ -682,7 +691,7 @@ html.abierto .barra, html.abierto .fono-nav, html.abierto .avance { animation:ap
    hay capas duplicadas en el DOM. Es el gesto del texto que "se descompone"
    y vuelve, sin rebote: decelera largo y llega quieto. */
 @property --eco { syntax:'<length>'; inherits:true; initial-value:0px; }
-.letra { --eco:0px; filter:blur(4px);
+.letra { --eco:0px;
   text-shadow:0 calc(var(--eco) * -1) 0 color-mix(in srgb, currentColor 46%, transparent),
               0 calc(var(--eco) * -2) 0 color-mix(in srgb, currentColor 28%, transparent),
               0 calc(var(--eco) * -3.2) 0 color-mix(in srgb, currentColor 13%, transparent);
@@ -880,7 +889,7 @@ html.abierto .inicio *, html.abierto .inicio *::before, html.abierto .inicio *::
 .hoja-abierta .entrar { display:inline-flex; align-items:center; gap:.5rem; margin-top:1.1rem;
   font-family:var(--mono); font-size:.6rem; letter-spacing:.2em; text-transform:uppercase;
   border:1px solid rgba(255,255,255,.42); border-radius:999px; padding:.55rem 1.1rem;
-  background:rgba(255,255,255,.09); backdrop-filter:blur(12px); }
+  background:rgba(12,13,18,.74); }
 
 .hoja-vida { display:flex; justify-content:center; padding:clamp(1.6rem,4vh,2.6rem) 0 0; }
 .hoja-vida .disco svg { transition:stroke .4s; }
@@ -936,10 +945,11 @@ html.abierto .inicio *, html.abierto .inicio *::before, html.abierto .inicio *::
 /* Cada icono respira a su ritmo: sin esto la fila se lee como una
    captura de pantalla. El desfase se reparte para que nunca coincidan. */
 .util img { width:clamp(36px,3.6vw,48px); height:clamp(36px,3.6vw,48px); object-fit:contain;
-  filter:drop-shadow(0 0 9px rgba(var(--c),.5)) drop-shadow(0 0 22px rgba(var(--c),.22));
+  filter:drop-shadow(0 0 10px rgba(var(--c),.36));
   transition:filter .5s var(--suave), transform .55s var(--resorte);
   animation:respiraUtil var(--f,5s) var(--suave) infinite alternate;
-  animation-delay:var(--d,0s); }
+  animation-delay:var(--d,0s); will-change:transform; }
+#flujo:not(.visible) .util img, #flujo:not(.visible) .util .sigla { animation-play-state:paused; }
 @keyframes respiraUtil {
   from { transform:translateY(0) }
   to   { transform:translateY(-7px) } }
@@ -1018,7 +1028,7 @@ html.abierto .inicio *, html.abierto .inicio *::before, html.abierto .inicio *::
   object-position:top left; opacity:0; transition:opacity 1s var(--suave); }
 .ventana-marco img.activa { opacity:1; }
 .ventana-puntos { position:absolute; left:50%; bottom:12px; translate:-50% 0; display:flex; gap:6px;
-  padding:6px 9px; border-radius:999px; background:rgba(13,14,17,.55); backdrop-filter:blur(8px); }
+  padding:6px 9px; border-radius:999px; background:rgba(13,14,17,.84); border:1px solid rgba(255,255,255,.12); }
 .ventana-puntos button { width:7px; height:7px; padding:0; border:none; border-radius:50%;
   background:rgba(255,255,255,.35); cursor:pointer; transition:background .3s, width .3s; }
 .ventana-puntos button.activa { background:#fff; width:18px; border-radius:4px; }
@@ -1231,22 +1241,22 @@ a.app-ficha:hover { transform:translateY(-3px); }
   overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
   opacity:0; visibility:hidden;
   transition:opacity .5s var(--suave), visibility .5s, background .9s var(--suave); }
-.ficha { transform:translateY(2.2%) scale(.985); filter:blur(7px);
-  transition:opacity .5s var(--suave), visibility .5s,
-             transform .62s var(--salida), filter .5s var(--suave); }
+.ficha { transform:translate3d(0,2.2%,0) scale(.985);
+  transition:opacity .42s var(--suave), visibility .42s,
+             transform .52s var(--salida); }
 .ficha.abierta { opacity:1; visibility:visible; }
-.ficha.abierta.montada { transform:none; filter:none; }
+.ficha.abierta.montada { transform:none; }
 
 /* La pagina de detras se aleja y se apaga: da profundidad y deja claro
    que lo de delante es una capa, no otra pagina. */
-.lienzo { transition:transform .62s var(--salida), filter .55s var(--suave), opacity .5s var(--suave); }
-.lienzo.atras { transform:scale(.965); filter:brightness(.55) saturate(.85); opacity:.75; }
+.lienzo { transition:transform .52s var(--salida), opacity .42s var(--suave); }
+.lienzo.atras { transform:scale(.97); opacity:.68; }
 /* El contenido entra escalonado MIENTRAS el clon todavia viaja: sin
    esto, al aterrizar la ficha aparece de golpe ya montada y el cambio
    se lee como un corte de plano. */
-.ficha .entra { opacity:0; transform:translateY(26px); filter:blur(6px); }
-.ficha.montada .entra { opacity:1; transform:none; filter:none;
-  transition:opacity .8s var(--suave), transform .95s var(--salida), filter .8s var(--suave); }
+.ficha .entra { opacity:0; transform:translate3d(0,22px,0); }
+.ficha.montada .entra { opacity:1; transform:none;
+  transition:opacity .65s var(--suave), transform .75s var(--salida); }
 .ficha.montada .entra:nth-of-type(2) { transition-delay:.06s }
 .ficha.montada .entra:nth-of-type(3) { transition-delay:.12s }
 
@@ -1446,6 +1456,7 @@ a.app-ficha:hover { transform:translateY(-3px); }
 .indice-capa { transform:translateY(1.8%) scale(.988);
   transition:opacity .45s var(--suave), visibility .45s,
              transform .55s var(--salida); }
+.indice-capa:not(.abierta) .rejilla-todos { display:none; }
 .indice-capa.abierta { opacity:1; visibility:visible; transform:none; }
 
 /* Deja pasar la barra flotante, que va montada con margen negativo */
@@ -1463,8 +1474,9 @@ a.app-ficha:hover { transform:translateY(-3px); }
    coja; el auto-fill es solo el punto de partida si el JS no corre. */
 .rejilla-todos { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
   gap:clamp(.9rem,1.8vw,1.6rem); padding:.6rem var(--margen) clamp(4rem,9vh,6rem); }
-.tarjeta { position:relative; cursor:pointer; opacity:0; transform:translateY(22px);
-  transition:opacity .7s var(--suave), transform .8s var(--salida); }
+.tarjeta { position:relative; cursor:pointer; opacity:0; transform:translate3d(0,22px,0);
+  content-visibility:auto; contain-intrinsic-size:auto 240px;
+  transition:opacity .55s var(--suave), transform .65s var(--salida); }
 .rejilla-todos.visible .tarjeta { opacity:1; transform:none; }
 .tarjeta.oculta { display:none; }
 
@@ -1485,8 +1497,8 @@ a.app-ficha:hover { transform:translateY(-3px); }
   text-transform:uppercase; opacity:.76; margin-top:.15rem; }
 .tarjeta .sello { position:absolute; top:.8rem; right:.8rem; z-index:2;
   font-family:var(--mono); font-size:.5rem; letter-spacing:.16em; text-transform:uppercase;
-  background:rgba(5,5,6,.55); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+  background:rgba(5,5,6,.82); border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
   color:#fff; padding:.28rem .6rem; border-radius:999px; }
 
 /* ============ Visor ========================================== */
@@ -1826,6 +1838,493 @@ a.app-ficha:hover { transform:translateY(-3px); }
   .ficha, .indice-capa, .lienzo.atras { transform:none !important; filter:none !important; opacity:1 }
   .hito { transform:none !important; opacity:1 !important; }
 }
+
+/* === NUEVA SECCION PROYECTOS UNIFICADA ($10k Showcase + Filtro ARQ/EST) === */
+.proy-sec { padding-top:calc(var(--barra) + 2rem); padding-bottom:clamp(3.5rem,7vh,5.5rem); }
+.proy-head {
+  display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:1.5rem;
+  margin-bottom:1.6rem; padding-bottom:1.3rem; border-bottom:1px solid var(--linea);
+}
+.proy-head h2 { font-size:clamp(2rem,4.4vw,3.3rem); font-weight:600; letter-spacing:-.04em; line-height:1.03; }
+.proy-head .sub-desc { color:var(--tenue); font-size:.9rem; max-width:42ch; }
+
+/* Filtro maestro llamativo con pildora liquida deslizante */
+.filtro-hub { display:flex; flex-direction:column; gap:.75rem; margin-bottom:2rem; }
+.filtro-fila-1 {
+  position:relative; display:inline-flex; flex-wrap:wrap; align-items:center; gap:.25rem;
+  padding:.35rem; border-radius:999px; width:fit-content; max-width:100%;
+  background:rgba(255,255,255,.045); border:1px solid var(--linea-fuerte);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 16px 40px -20px rgba(0,0,0,.7);
+}
+:root.claro .filtro-fila-1 {
+  background:rgba(255,255,255,.82); border-color:rgba(21,22,27,.16);
+  box-shadow:0 12px 30px -18px rgba(21,22,27,.18);
+}
+.f-pildora {
+  position:absolute; top:.35rem; bottom:.35rem; left:0; border-radius:999px;
+  background:var(--tinta); pointer-events:none; z-index:0;
+  width:var(--fw, 0px); transform:translate3d(var(--fx, 0px), 0, 0);
+  transition:transform .42s var(--resorte), width .42s var(--resorte), background .3s;
+}
+.filtro-fila-1[data-disc="arquitectura"] .f-pildora { background:#dcc3a1; box-shadow:0 0 24px -4px rgba(220,195,161,.55); }
+.filtro-fila-1[data-disc="estructural"] .f-pildora { background:#38bdf8; box-shadow:0 0 24px -4px rgba(56,189,248,.55); }
+.f-disc-btn {
+  position:relative; z-index:1; display:inline-flex; align-items:center; gap:.55rem;
+  padding:.68rem 1.25rem; border-radius:999px;
+  font-family:var(--mono); font-size:.66rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--tenue); transition:color .25s var(--suave);
+}
+.f-disc-btn:hover { color:var(--tinta); }
+.f-disc-btn.activo { color:var(--contratinta); }
+.filtro-fila-1[data-disc="arquitectura"] .f-disc-btn.activo { color:#1a150e; }
+.filtro-fila-1[data-disc="estructural"] .f-disc-btn.activo { color:#04111a; }
+.f-disc-btn .cnt {
+  font-size:.58rem; opacity:.65; padding:.14rem .42rem; border-radius:999px;
+  background:rgba(128,128,128,.18);
+}
+.f-disc-btn.activo .cnt { opacity:.85; background:rgba(0,0,0,.14); }
+
+/* Nivel 2: Subfiltro dinamico contextual (ARQ -> subcategorias | EST -> ficha tecnica) */
+.filtro-fila-2 {
+  min-height:42px; display:flex; align-items:center; flex-wrap:wrap; gap:.45rem;
+  transition:opacity .28s var(--suave), transform .32s var(--salida);
+}
+.filtro-fila-2.cambiando { opacity:0; transform:translate3d(0, -6px, 0); }
+.f-sub-btn {
+  display:inline-flex; align-items:center; gap:.4rem;
+  padding:.38rem .75rem; border-radius:999px;
+  font-family:var(--mono); font-size:.58rem; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--debil); background:transparent; border:1px solid transparent;
+  transition:color .2s var(--suave), background .2s var(--suave);
+}
+.f-sub-btn:hover { color:var(--tinta); }
+.f-sub-btn.activo {
+  color:var(--tinta); background:rgba(255,255,255,.08); font-weight:600;
+}
+:root.claro .f-sub-btn.activo { background:rgba(21,22,27,.08); }
+.est-cinta-info {
+  display:inline-flex; align-items:center; gap:.55rem; flex-wrap:wrap;
+  font-family:var(--mono); font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--tenue);
+}
+.est-dot { width:6px; height:6px; border-radius:50%; background:#38bdf8; }
+.badge-disc {
+  font-family:var(--mono); font-size:.60rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+  color:rgba(255,255,255,.78);
+}
+.badge-disc.arq { color:#e7d2b4; }
+.badge-disc.est { color:#64b5ff; }
+
+
+.cf-stage {
+  position:relative; width:100%; height:clamp(340px, 48vh, 520px);
+  perspective:1400px; overflow:hidden; cursor:grab; user-select:none; touch-action:pan-y;
+}
+.cf-stage.drag { cursor:grabbing; }
+.cf-track { position:absolute; inset:0; transform-style:preserve-3d; }
+.cf-card {
+  position:absolute; left:50%; top:50%;
+  width:clamp(260px, 48vw, 620px); height:clamp(220px, 38vh, 410px);
+  margin-left:calc(clamp(260px, 48vw, 620px) / -2);
+  margin-top:calc(clamp(220px, 38vh, 410px) / -2);
+  border-radius:20px; overflow:hidden; background:#09090b;
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 30px 80px -25px rgba(0,0,0,.85);
+  transition:transform .58s var(--salida), opacity .48s var(--suave), border-color .35s;
+  will-change:transform, opacity; cursor:pointer;
+}
+.cf-card.centro { border-color:rgba(255,255,255,.42); box-shadow:0 40px 100px -20px rgba(0,0,0,.95); }
+.cf-card.arq.centro, html[data-filtro="arquitectura"] .cf-card.centro { border-color:rgba(220,195,161,.68); box-shadow:0 40px 100px -20px rgba(0,0,0,.95), 0 0 42px -10px rgba(220,195,161,.26); }
+.cf-card.est.centro, html[data-filtro="estructural"] .cf-card.centro { border-color:rgba(56,189,248,.68); box-shadow:0 40px 100px -20px rgba(0,0,0,.95), 0 0 42px -10px rgba(56,189,248,.28); }
+.cf-card img { width:100%; height:100%; object-fit:cover; pointer-events:none; }
+.cf-card.lamina img { object-fit:contain; padding:4%; background:#09090b; }
+.cf-card-cap {
+  position:absolute; left:0; right:0; bottom:0; padding:1.1rem 1.3rem; color:#fff;
+  background:linear-gradient(to top, rgba(5,5,6,.92) 0%, rgba(5,5,6,.4) 55%, transparent 100%);
+  display:flex; justify-content:space-between; align-items:flex-end; gap:.8rem;
+}
+.cf-card-cap h3 { font-size:clamp(1rem, 1.8vw, 1.35rem); font-weight:600; letter-spacing:-.02em; }
+.cf-info {
+  position:relative; overflow:hidden;
+  margin-top:1.6rem; padding:clamp(1.35rem, 2.6vw, 2.05rem) clamp(1.35rem, 3vw, 2.25rem);
+  border-radius:26px;
+  background:var(--v-fondo); border:1px solid var(--v-borde);
+  box-shadow:var(--v-filo), var(--v-sombra);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  display:grid; grid-template-columns:minmax(0, 1.4fr) auto; gap:clamp(1.2rem, 3vw, 2.5rem); align-items:center;
+  transition:opacity .25s var(--suave), transform .32s var(--salida), border-color .3s var(--suave);
+}
+.cf-info::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.075), transparent 55%);
+  opacity:.85; }
+.cf-info > * { position:relative; z-index:1; }
+:root.claro .cf-info::after { background:radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.55), transparent 55%); }
+@media (max-width:900px) { .cf-info { grid-template-columns:1fr; border-radius:22px; } }
+.cf-meta-linea {
+  display:flex; align-items:center; gap:.55rem; flex-wrap:wrap;
+  font-family:var(--mono); font-size:.68rem; letter-spacing:.13em; text-transform:uppercase; color:var(--tenue);
+}
+.cf-dot { width:6px; height:6px; border-radius:50%; background:#30d158; flex:none; }
+.cf-dot.curso { background:#ffd60a; }
+.cf-dot.est { background:#0a84ff; }
+.cf-info-txt h3 {
+  font-size:clamp(1.45rem, 2.6vw, 2.15rem); font-weight:600; letter-spacing:-.025em; line-height:1.12; margin:.5rem 0 .45rem;
+}
+.cf-info-txt p { color:var(--tenue); font-size:.97rem; line-height:1.62; max-width:60ch; }
+.cf-alcance-linea {
+  margin-top:.8rem; font-family:var(--mono); font-size:.68rem; letter-spacing:.07em;
+  color:var(--tenue); line-height:1.65;
+}
+
+.cf-lado-der { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; justify-content:flex-end; }
+@media (max-width:900px) { .cf-lado-der { justify-content:space-between; } }
+.cf-seg {
+  display:inline-flex; align-items:center; border-radius:999px; padding:.22rem;
+  background:rgba(255,255,255,.07); border:1px solid var(--v-borde);
+}
+:root.claro .cf-seg { background:rgba(21,22,27,.06); border-color:rgba(21,22,27,.10); }
+.cf-nav-btn {
+  width:36px; height:36px; border-radius:50%; display:grid; place-items:center;
+  font-size:1rem; color:var(--tinta); transition:background .2s, transform .25s var(--resorte);
+}
+.cf-nav-btn:hover { background:var(--relleno-alto); transform:scale(1.06); }
+.cf-seg-cnt { font-family:var(--mono); font-size:.68rem; letter-spacing:.12em; color:var(--tenue); padding:0 .65rem; }
+.cf-abrir {
+  display:inline-flex; align-items:center; gap:.55rem;
+  padding:.78rem 1.32rem; border-radius:999px;
+  background:var(--tinta); color:var(--contratinta);
+  font-family:var(--mono); font-size:.68rem; font-weight:600; letter-spacing:.13em; text-transform:uppercase;
+  transition:transform .28s var(--resorte), opacity .2s;
+}
+.cf-abrir:hover { transform:translateY(-2px); opacity:.92; }
+
+/* === FICHA LIMPIA ESTILO APPLE === */
+.ficha-hero-wrap { padding:calc(var(--barra) + 1rem) var(--margen) 0; max-width:1320px; margin:0 auto; }
+.ficha-principal {
+  position:relative; width:100%; height:clamp(360px, 68vh, 720px); overflow:hidden;
+  border-radius:24px; background:#09090b;
+}
+.ficha-principal img { width:100%; height:106%; object-fit:cover; }
+.ficha-principal.lamina img { object-fit:contain; padding:2.5%; height:100%; }
+.ficha-zoom-pill {
+  position:absolute; top:1rem; right:1rem; z-index:4;
+  padding:.48rem .88rem; border-radius:999px;
+  background:rgba(18,18,20,.82); color:#fff;
+  font-family:var(--mono); font-size:.55rem; letter-spacing:.14em; text-transform:uppercase;
+  transition:transform .22s var(--resorte), background .2s;
+}
+.ficha-zoom-pill:hover { transform:scale(1.04); background:#000; }
+
+.ficha-editorial {
+  max-width:1320px; margin:2rem auto 2.5rem; padding:0 var(--margen);
+  display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, .85fr); gap:clamp(1.6rem, 4vw, 3.5rem); align-items:start;
+}
+@media (max-width:900px) { .ficha-editorial { grid-template-columns:1fr; } }
+.fe-texto h4 { font-family:var(--mono); font-size:.58rem; letter-spacing:.18em; text-transform:uppercase; color:var(--debil); margin-bottom:.6rem; }
+.fe-texto p { color:var(--n-200); font-size:clamp(.98rem, 1.25vw, 1.1rem); line-height:1.68; max-width:58ch; }
+.fe-alcance-lista {
+  margin-top:1.4rem; padding-top:1rem; border-top:1px solid var(--linea);
+  display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.55rem 1.4rem;
+  list-style:none; font-size:.86rem; color:var(--tenue);
+}
+@media (max-width:600px) { .fe-alcance-lista { grid-template-columns:1fr; } }
+.fe-alcance-lista li { padding-left:.9rem; position:relative; }
+.fe-alcance-lista li::before { content:'—'; position:absolute; left:0; color:var(--debil); }
+
+.fe-specs { border-top:1px solid var(--linea); }
+.fe-spec-row {
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  padding:.9rem 0; border-bottom:1px solid var(--linea);
+}
+.fe-spec-row small { font-family:var(--mono); font-size:.56rem; letter-spacing:.16em; text-transform:uppercase; color:var(--debil); }
+.fe-spec-row b { font-size:.94rem; font-weight:500; text-align:right; }
+
+.galeria { max-width:1320px; margin:0 auto; padding:0 var(--margen); gap:.9rem; }
+.galeria .fila { gap:.9rem; }
+.galeria figure { border-radius:16px; }
+.galeria figcaption {
+  left:.8rem; bottom:.8rem; padding:0; background:none; border:none;
+  opacity:.72; transform:none; font-size:.52rem; text-shadow:0 2px 8px rgba(0,0,0,.9);
+}
+
+.ficha-navegar {
+  max-width:1320px; margin:2.4rem auto 0; padding:2rem var(--margen) 4rem;
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:1rem; border-top:1px solid var(--linea);
+}
+@media (max-width:720px) { .ficha-navegar { grid-template-columns:1fr; } }
+.salto-card {
+  display:grid; grid-template-columns:96px 1fr; gap:1rem; align-items:center; text-align:left;
+  padding:.8rem; border-radius:20px; background:#1c1c1e;
+  transition:transform .3s var(--salida), background .25s;
+}
+:root.claro .salto-card { background:#ffffff; box-shadow:0 12px 30px -20px rgba(21,22,27,.15); }
+.salto-card:hover { transform:translateY(-3px); background:#252528; }
+:root.claro .salto-card:hover { background:#fafbfd; }
+.salto-card img { width:96px; height:66px; object-fit:cover; border-radius:12px; background:#09090b; }
+.salto-card small { font-family:var(--mono); font-size:.52rem; letter-spacing:.16em; text-transform:uppercase; color:var(--debil); }
+.salto-card strong { display:block; font-size:1.02rem; font-weight:600; margin-top:.18rem; }
+.salto-card span { font-size:.76rem; color:var(--tenue); }
+
+
+/* === SISTEMA CROMÁTICO GLOBAL SEGÚN FILTRO (TODOS / ARQ BEIGE / EST AZUL) === */
+:root {
+  --barra: 74px;
+  --acento: #e4e6ef;
+  --acento-rgb: 228, 230, 239;
+  --acento-tinta: #09090b;
+}
+html[data-filtro="arquitectura"] {
+  --acento: #dcc3a1;
+  --acento-rgb: 220, 195, 161;
+  --acento-tinta: #1b150d;
+  --th: 35; --ts: 38%;
+  --campo-luz: rgba(220, 195, 161, .085);
+}
+html[data-filtro="estructural"] {
+  --acento: #38bdf8;
+  --acento-rgb: 56, 189, 248;
+  --acento-tinta: #04121d;
+  --th: 199; --ts: 82%;
+  --campo-luz: rgba(56, 189, 248, .09);
+}
+
+/* Transición fluida del color en toda la interfaz al cambiar filtro */
+.campo .masa, .avance, .barra, .menu .gota, .cf-info, .f-pildora,
+.f-sub-btn.activo, .suite-apple-card, .eco-app, .eco-squircle, .enlace, .datos-caja {
+  transition: background .6s var(--suave), border-color .55s var(--suave),
+              box-shadow .55s var(--suave), color .4s var(--suave), transform .45s var(--salida);
+}
+.campo .masa {
+  background: radial-gradient(circle, rgba(var(--acento-rgb), .22), transparent 65%) !important;
+}
+.avance { background: var(--acento) !important; box-shadow: 0 0 14px rgba(var(--acento-rgb), .55); }
+
+/* === BARRA SUPERIOR MÁS AMPLIA Y PRESENTE (SIN BOTÓN MODO CLARO) === */
+.tema { display:none !important; }
+.barra {
+  height: var(--barra) !important;
+  width: min(calc(100% - 2 * var(--margen)), 1240px) !important;
+  padding: 0 1.05rem 0 1.55rem !important;
+  border-color: rgba(var(--acento-rgb), .22) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 22px 60px -24px rgba(0,0,0,.85),
+              0 0 36px -14px rgba(var(--acento-rgb), .22) !important;
+}
+.marca { gap:.72rem !important; }
+.marca .iso { width:23px !important; height:23px !important; color:var(--acento) !important; }
+.marca span.rotulo { font-size:.76rem !important; letter-spacing:.21em !important; }
+.menu { gap:.25rem !important; }
+.menu a {
+  font-size:.72rem !important; letter-spacing:.15em !important;
+  padding:.62rem 1.15rem !important;
+}
+.menu a.activo { color:var(--tinta) !important; }
+.menu .gota {
+  background: rgba(var(--acento-rgb), .18) !important;
+  box-shadow: inset 0 1px 0 rgba(var(--acento-rgb), .42) !important;
+}
+@media (max-width:700px) {
+  .barra { height:64px !important; padding:0 .9rem 0 1.2rem !important; }
+  .marca span.rotulo { font-size:.70rem !important; }
+}
+
+/* Reacción cromática del resto de componentes */
+.etiqueta::before { background: var(--acento) !important; box-shadow: 0 0 10px rgba(var(--acento-rgb), .5); }
+.bio strong { color: var(--acento); }
+.filtro-fila-1 {
+  border-color: rgba(var(--acento-rgb), .28) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 18px 44px -20px rgba(0,0,0,.78),
+              0 0 36px -14px rgba(var(--acento-rgb), .22) !important;
+}
+.f-sub-btn.activo {
+  color: var(--acento) !important;
+  background: rgba(var(--acento-rgb), .13) !important;
+  border-color: rgba(var(--acento-rgb), .28) !important;
+}
+.cf-info {
+  border-color: rgba(var(--acento-rgb), .22) !important;
+  box-shadow: var(--v-filo), var(--v-sombra), 0 0 50px -24px rgba(var(--acento-rgb), .22) !important;
+}
+.cf-info::after {
+  background: radial-gradient(540px circle at var(--mx, 50%) var(--my, 0%), rgba(var(--acento-rgb), .12), transparent 56%) !important;
+}
+.cf-abrir {
+  background: var(--acento) !important; color: var(--acento-tinta) !important;
+  box-shadow: 0 10px 26px -10px rgba(var(--acento-rgb), .48);
+}
+
+/* === CENTURY GOTHIC + LEGIBILIDAD + BRILLO SUTIL DE APPS === */
+body { font-family:var(--sans); letter-spacing:-.005em; }
+.etiqueta { font-size:.70rem !important; letter-spacing:.18em !important; color:var(--tenue) !important; }
+.cabeza h2 { letter-spacing:-.03em; }
+
+.flujo { border-top:1px solid var(--linea); padding-top:2rem; }
+.etapa { padding-right:1rem; }
+.etapa .n { font-size:.66rem !important; color:var(--tenue) !important; }
+.etapa h4 { font-size:1.06rem !important; }
+.etapa p { font-size:.92rem !important; line-height:1.6 !important; color:var(--tenue) !important; }
+.bio p { font-size:clamp(.97rem, 1.15vw, 1.06rem) !important; line-height:1.68 !important; }
+.bio p.destacado { font-size:clamp(1.22rem, 1.8vw, 1.52rem) !important; color:var(--tinta) !important; }
+
+/* Brillo sutil y elegante en las apps del flujo de trabajo */
+.util img {
+  animation:none !important;
+  opacity:.95;
+  filter:drop-shadow(0 0 11px rgba(var(--c),.46)) drop-shadow(0 0 22px rgba(var(--c),.18)) !important;
+  transition:transform .35s var(--salida), filter .35s var(--suave), opacity .25s;
+}
+.util:hover img {
+  transform:translateY(-4px) scale(1.1);
+  opacity:1;
+  filter:drop-shadow(0 0 16px rgba(var(--c),.9)) drop-shadow(0 0 34px rgba(var(--c),.36)) !important;
+}
+.util.negativo img {
+  filter:invert(1) brightness(1.12) drop-shadow(0 0 12px rgba(255,255,255,.32)) !important;
+}
+.util.negativo:hover img {
+  filter:invert(1) brightness(1.18) drop-shadow(0 0 18px rgba(255,255,255,.55)) !important;
+}
+.util b { font-size:.62rem !important; letter-spacing:.12em !important; color:var(--tenue) !important; }
+
+/* Trayecto: logos nitidos y texto legible */
+.hito .escudo { border-radius:14px; padding:4px; }
+.hito .escudo img {
+  border-radius:10px;
+  filter:drop-shadow(0 3px 12px rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(var(--acento-rgb), .14));
+}
+.hito.foco .escudo img {
+  filter:drop-shadow(0 4px 16px rgba(0,0,0,.75)) drop-shadow(0 0 20px rgba(var(--acento-rgb), .38)) brightness(1.06);
+}
+.hito.foco .escudo::after {
+  background: radial-gradient(circle, rgba(var(--acento-rgb), .24), transparent 66%) !important;
+}
+.hito .anio { font-size:.66rem !important; color:var(--tenue) !important; }
+.hito h4 { font-size:1.05rem !important; }
+.hito p { font-size:.88rem !important; line-height:1.58 !important; color:var(--tenue) !important; }
+.hito .marca-estado { font-size:.60rem !important; letter-spacing:.13em !important; border-color:rgba(var(--acento-rgb), .24) !important; }
+
+/* SUITE APPLE KEYNOTE SHOWCASE */
+.suite { gap:clamp(2.5rem, 6vh, 4rem); }
+.destacadas { gap:clamp(2rem, 5vh, 3.2rem); }
+.suite-apple-card {
+  display:grid; grid-template-columns:minmax(0, .90fr) minmax(0, 1.20fr);
+  gap:clamp(1.8rem, 4.2vw, 3.8rem); align-items:center;
+  padding:clamp(2.1rem, 4.2vw, 3.3rem); border-radius:28px;
+  background:var(--v-fondo); border:1px solid rgba(var(--acento-rgb), .18);
+  box-shadow:var(--v-filo), var(--v-sombra);
+}
+.suite-apple-card.inv { grid-template-columns:minmax(0, 1.18fr) minmax(0, .92fr); }
+.suite-apple-card.inv .sa-media { order:-1; }
+@media (max-width:940px) {
+  .suite-apple-card, .suite-apple-card.inv { grid-template-columns:1fr; border-radius:22px; }
+  .suite-apple-card.inv .sa-media { order:0; }
+}
+.sa-kicker {
+  display:flex; align-items:center; gap:.65rem;
+  font-family:var(--mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--tenue);
+}
+.sa-kicker img { width:26px; height:26px; object-fit:contain; filter:drop-shadow(0 0 10px rgba(var(--acento-rgb),.36)); }
+.sa-texto h3 { font-size:clamp(2rem, 4vw, 3.1rem); font-weight:700; letter-spacing:-.035em; line-height:1.04; margin:.7rem 0 .65rem; }
+.sa-texto .que { color:var(--tenue); font-size:clamp(.97rem, 1.2vw, 1.08rem); line-height:1.64; max-width:44ch; }
+.sa-cifras {
+  display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:1rem;
+  margin:1.5rem 0 1.2rem; padding:1.15rem 0; border-top:1px solid var(--linea); border-bottom:1px solid var(--linea);
+}
+.sa-cifras b { display:block; font-size:clamp(1.2rem, 2.2vw, 1.65rem); font-weight:700; letter-spacing:-.025em; }
+.sa-cifras span { display:block; font-family:var(--mono); font-size:.64rem; letter-spacing:.09em; text-transform:uppercase; color:var(--tenue); margin-top:.28rem; line-height:1.45; }
+.sa-partes-linea { font-family:var(--mono); font-size:.68rem; letter-spacing:.06em; color:var(--tenue); line-height:1.65; }
+.sa-acciones { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-top:1.35rem; }
+
+.sa-media { display:flex; flex-direction:column; gap:1.05rem; perspective:1200px; }
+.sa-media .ventana {
+  border-radius:16px; overflow:hidden; background:#ffffff;
+  border:1px solid rgba(255,255,255,.82);
+  box-shadow:
+    0 46px 96px -22px rgba(0,0,0,.92),
+    0 18px 40px -18px rgba(var(--acento-rgb), .24),
+    inset 0 1px 0 rgba(255,255,255,1);
+  transform:perspective(1100px) rotateY(var(--giro,-13.5deg)) rotateX(5.5deg) rotateZ(var(--tilt,-1.1deg));
+  transform-style:preserve-3d;
+  transition:transform .85s var(--salida), box-shadow .65s var(--suave), border-color .5s var(--suave);
+}
+.suite-apple-card.inv .sa-media .ventana { --giro:13.5deg; --tilt:1.1deg; }
+.sa-media .ventana:hover {
+  transform:perspective(1100px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1.015);
+  box-shadow:0 52px 110px -24px rgba(0,0,0,.95), 0 0 44px -14px rgba(var(--acento-rgb), .32);
+}
+.ventana-barra {
+  height:36px !important; display:flex; align-items:center; gap:8px !important; padding:0 15px !important;
+  background:linear-gradient(180deg, #f7f8fa 0%, #e7e9ee 100%) !important;
+  border-bottom:1px solid rgba(15,17,22,.10) !important;
+}
+.ventana-barra i {
+  width:12px !important; height:12px !important; border-radius:50% !important; display:block;
+}
+.ventana-barra i:nth-child(1) { background:#ff5f57 !important; box-shadow:inset 0 0 0 .6px rgba(208,52,46,.85); }
+.ventana-barra i:nth-child(2) { background:#febc2e !important; box-shadow:inset 0 0 0 .6px rgba(202,142,20,.85); }
+.ventana-barra i:nth-child(3) { background:#28c840 !important; box-shadow:inset 0 0 0 .6px rgba(22,158,38,.85); }
+.ventana-barra span {
+  margin-left:auto; font-family:var(--mono); font-size:.58rem !important; font-weight:600;
+  letter-spacing:.16em !important; text-transform:uppercase; color:#484d59 !important;
+}
+.ventana-marco { background:#f7f8fa !important; }
+.ventana-marco img { object-position:center !important; }
+.sa-tabs { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center; }
+.sa-tabs button {
+  padding:.42rem .86rem; border-radius:999px;
+  font-family:var(--mono); font-size:.64rem; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--tenue); background:transparent; transition:color .2s, background .2s;
+}
+.sa-tabs button:hover { color:var(--tinta); }
+.sa-tabs button.activo { color:var(--acento); background:rgba(var(--acento-rgb), .14); font-weight:600; }
+
+/* Galeria Apple App Grid para Mas herramientas con brillo sutil reactivo */
+.eco-grid {
+  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:1.5rem 1.2rem;
+  padding-top:.5rem;
+}
+@media (max-width:1020px) { .eco-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width:560px)  { .eco-grid { grid-template-columns:1fr; gap:1.1rem; } }
+.eco-app {
+  display:flex; flex-direction:column; align-items:flex-start; gap:.75rem;
+  padding:1.25rem; border-radius:22px;
+  background:var(--v-fondo); border:1px solid rgba(var(--acento-rgb), .16); box-shadow:var(--v-filo);
+}
+.eco-app:hover {
+  transform:translateY(-4px); border-color:rgba(var(--acento-rgb), .42);
+  box-shadow:var(--v-filo), 0 22px 48px -22px rgba(0,0,0,.75), 0 0 28px -12px rgba(var(--acento-rgb), .24);
+}
+.eco-squircle {
+  width:54px; height:54px; border-radius:16px; display:grid; place-items:center;
+  background:linear-gradient(145deg, #2a2d38, #14161c);
+  border:1px solid rgba(var(--acento-rgb), .22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), 0 0 22px -4px rgba(var(--acento-rgb), .24), 0 10px 24px -10px rgba(0,0,0,.7);
+}
+.eco-app:hover .eco-squircle {
+  transform:scale(1.07);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 0 28px -2px rgba(var(--acento-rgb), .44), 0 12px 26px -10px rgba(0,0,0,.8);
+}
+.eco-squircle img { width:27px; height:27px; object-fit:contain; filter:drop-shadow(0 0 9px rgba(var(--acento-rgb), .38)); }
+.eco-squircle i { font:700 .72rem var(--mono); letter-spacing:.08em; font-style:normal; color:var(--tinta); text-shadow:0 0 10px rgba(var(--acento-rgb), .35); }
+.eco-app-head { display:flex; align-items:baseline; justify-content:space-between; width:100%; gap:.5rem; }
+.eco-app-head b { font-size:1.08rem; font-weight:650; letter-spacing:-.015em; }
+.eco-app-head span { font-family:var(--mono); font-size:.60rem; letter-spacing:.12em; text-transform:uppercase; color:var(--tenue); }
+.eco-app p { font-size:.88rem; color:var(--tenue); line-height:1.58; }
+.eco-app .eco-ir {
+  margin-top:auto; font-family:var(--mono); font-size:.64rem; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--acento); opacity:.88; transition:opacity .2s, transform .25s var(--salida);
+}
+a.eco-app:hover .eco-ir { opacity:1; transform:translateX(3px); }
+
+/* Contacto sincronizado con el color del filtro */
+.enlace.vidrio:hover, .datos-caja.vidrio:hover {
+  border-color: rgba(var(--acento-rgb), .42) !important;
+  box-shadow: var(--v-filo), var(--v-sombra), 0 0 36px -14px rgba(var(--acento-rgb), .24) !important;
+}
+
+/* Etiquetas y subtitulos en filtro Coverflow mas legibles */
+.f-disc-btn, .f-sub-btn { font-size:.70rem !important; }
+.est-cinta-info { font-size:.70rem !important; }
+.salto-card small { font-size:.64rem !important; color:var(--tenue) !important; }
+
 </style>
 <script>
 /* Va aqui, en el `head`, y no con el resto del JS: decidir el tema despues
@@ -1834,12 +2333,8 @@ a.app-ficha:hover { transform:translateY(-3px); }
    pida el sistema. */
 (function () {
   try {
-    var g = localStorage.getItem('stick-tema');
-    /* NEGRO POR DEFECTO, tambien si el sistema pide claro: el portafolio se
-       presenta en negro y solo pasa a claro si alguien lo elige con el disco. */
-    var claro = g === 'claro';
+    try { localStorage.removeItem('stick-tema'); } catch (e) {}
     if (!location.hash) document.documentElement.classList.add('puerta');
-    if (claro) document.documentElement.classList.add('claro');
   } catch (e) { /* sin almacenamiento: se queda en oscuro, que es el de casa */ }
 })();
 </script>
@@ -1866,14 +2361,12 @@ a.app-ficha:hover { transform:translateY(-3px); }
     <span class="gota" id="gota"></span>
     <a href="#inicio" data-reiniciar>Inicio</a>
     <a href="#proyectos">Proyectos</a>
-    <a href="#estructuras">Estructuras</a>
     <a href="#sobre">Sobre mí</a>
     <a href="#suite">Suite</a>
     <a href="#contacto">Contacto</a>
   </nav>
   <!-- El unico control que no es navegacion. En el telefono la barra se
        queda reducida a este disco. -->
-  <button class="tema" id="tema" type="button"></button>
 </header>
 
 <!-- La navegacion del telefono. Se escribe desde el JS a partir de los
@@ -1937,48 +2430,30 @@ a.app-ficha:hover { transform:translateY(-3px); }
   <div class="baja"><span>Desplace</span><span class="hilo"></span></div>
 </section>
 
-<!-- ===================== PROYECTOS ===================== -->
-<section class="seccion" id="proyectos">
-  <div class="seccion-cuerpo">
-    <div class="cabeza acolchado">
+
+<section class="seccion proy-sec" id="proyectos">
+  <div class="acolchado">
+    <div class="proy-head">
       <div>
-        <div class="etiqueta revelar"><span>Selección</span></div>
+        <div class="etiqueta revelar"><span>Portafolio · ARQ &amp; EST</span></div>
         <h2 class="palabras" data-texto="Proyectos."></h2>
       </div>
+      <span class="mono" id="proy-count" style="font-size:.64rem; letter-spacing:.18em; text-transform:uppercase; color:var(--debil)"></span>
     </div>
-    <div class="vitrina" id="vitrina"></div>
-    <div class="ver-todos asoma">
-      <button class="btn-todos vidrio" data-ver-todos>
-        <span>Ver todo el archivo</span>
-        <span class="cuenta" id="cuenta-todos"></span>
-        <span class="disco"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </button>
-    </div>
-  </div>
-</section>
 
-<!-- ===================== ESTRUCTURAS =====================
-     La ingenieria va en su propia seccion y no mezclada con los renders: un
-     plano y una fachada se leen distinto, y quien busca un calculista tiene
-     que encontrar el calculo sin pasar por las cocinas. Usa la misma vitrina
-     que Proyectos; la ficha añade el ALCANCE (que hizo Kevin) y, si existe,
-     el modelo 3D navegable. Las laminas van recortadas SIN rotulo ni nombres
-     de terceros (decision del Señor Stick, 2026-11-25). -->
-<section class="seccion" id="estructuras">
-  <div class="seccion-cuerpo">
-    <div class="cabeza acolchado">
-      <div>
-        <div class="etiqueta revelar"><span>Ingeniería</span></div>
-        <h2 class="palabras" data-texto="Estructuras."></h2>
+    <div class="filtro-hub" id="filtro-hub">
+      <div class="filtro-fila-1" id="filtro-disc" data-disc="todos" role="tablist" aria-label="Disciplina">
+        <span class="f-pildora" id="f-pildora"></span>
+        <button class="f-disc-btn activo" data-disc="todos" role="tab">Todos <span class="cnt" id="cnt-todos"></span></button>
+        <button class="f-disc-btn" data-disc="arquitectura" role="tab">Arquitectura <span class="cnt" id="cnt-arq"></span></button>
+        <button class="f-disc-btn" data-disc="estructural" role="tab">Estructuras <span class="cnt" id="cnt-est"></span></button>
       </div>
-      <p class="suite-entrada asoma">Modelado estructural en Revit, análisis en ETABS y
-         detallado según la NSR-10: del modelo a la lámina que se construye.</p>
+      <div class="filtro-fila-2" id="filtro-sub"></div>
     </div>
-    <div class="vitrina" id="vitrina-est"></div>
+
+    <div id="proy-stage-root"></div>
   </div>
 </section>
-
 <!-- ===================== SOBRE MÍ ===================== -->
 <section class="seccion" id="sobre">
   <div class="seccion-cuerpo acolchado sobre-marco">
@@ -1993,19 +2468,18 @@ a.app-ficha:hover { transform:translateY(-3px); }
 
       <div class="bio">
         <div class="asoma">
-          <p class="destacado">Diseño para construir, no solo para impresionar.</p>
-          <p>Me formo como ingeniero civil en la UPB —diez semestres culminados— y trabajo donde
-             se cruzan la estructura, el modelo BIM y la imagen. Cada proyecto parte de <strong>un único modelo digital</strong>: de él
-             salen el análisis, los planos de detalle, las cantidades y las visualizaciones, sin
-             volver a dibujar lo que ya existe.</p>
-          <p>He modelado y detallado estructuras de concreto en Revit bajo la <strong>NSR-10</strong>,
-             analizado en ETABS y llevado ese trabajo a láminas revisadas por un ingeniero
-             estructural. En obra, como practicante residente, controlo lo que se construye contra
-             lo que se dibujó.</p>
-          <p>Cuando una tarea se repite, la automatizo: escribí <strong>ATLAS</strong>, que diseña el
-             acero desde ETABS, y <strong>STICK PRO</strong>, 26 herramientas para Revit que hoy son
-             un producto. Busco equipos donde ese criterio técnico y esa forma de trabajar
-             ahorren horas reales.</p>
+          <p class="destacado">Un solo modelo digital desde el cálculo hasta la obra.</p>
+          <p>Egresado de Ingeniería Civil en la UPB y en Especialización en Vías Terrestres,
+             trabajo donde se cruzan el análisis estructural, el entorno <strong>BIM</strong> y la
+             visualización. Cada proyecto nace de una única fuente de verdad: del mismo modelo
+             salen las memorias, los despieces, las cantidades de obra y los renders sin retrabajos.</p>
+          <p>Modelo y detallo estructuras de concreto en Revit bajo la <strong>NSR-10</strong>,
+             analizo en ETABS y llevo cada lámina a revisión estructural y construcción. Tras mi
+             paso por obra como practicante residente, contrasto siempre lo que el plano ordena con
+             lo que exige el acero en campo.</p>
+          <p>Cuando una tarea técnica se repite, la automatizo: creé <strong>ATLAS</strong> para
+             diseñar y despiezar desde ETABS, y <strong>STICK PRO</strong>, una suite de 26
+             herramientas para Revit en uso real. Aporto criterio de ingeniería y software propio.</p>
         </div>
 
         <div class="bio-trayecto asoma" style="--r:.12s">
@@ -2140,7 +2614,7 @@ a.app-ficha:hover { transform:translateY(-3px); }
 </div>
 
 
-<script src="assets/seda.js"></script>
+<script src="assets/estrellas.js"></script>
 <script>
 /* =================================================================
    CONTACTO
@@ -2297,11 +2771,11 @@ const HITOS = [
     titulo:'Ingeniería Civil', estado:'10 semestres',
     detalle:'Universidad Pontificia Bolivariana, seccional Bucaramanga. Promedio ponderado 4.3 / 5.' },
 
-  { anio:'2023', escudo:null, sigla:'OBRA', tipo:'trabajo',
+  { anio:'2023', escudo:'assets/logos/obra.svg', sigla:'OBRA', tipo:'trabajo',
     titulo:'Ayudante de obra', estado:null,
     detalle:'Replanteo, control de material y manejo de cuadrilla en obra de vivienda.' },
 
-  { anio:'2025', escudo:null, sigla:'SSI', tipo:'formacion',
+  { anio:'2025', escudo:'assets/logos/ssi.svg', sigla:'SSI', tipo:'formacion',
     titulo:'Congreso XOpen Internacional', estado:null,
     detalle:'Sociedad Santandereana de Ingeniería. Participación en la competencia de puentes.' },
 
@@ -2313,23 +2787,19 @@ const HITOS = [
     titulo:'Representante estudiantil', estado:'Facultad',
     detalle:null },
 
-  { anio:'2026', escudo:null, sigla:'IA', tipo:'certificado',
+  { anio:'2026', escudo:'assets/logos/google.webp', sigla:'IA', tipo:'certificado',
     titulo:'IA práctica', estado:'Google',
     detalle:'Certificado de finalización de Google: IA Práctica para Marketing.' },
-
-  { anio:'2026', escudo:null, sigla:'EN', tipo:'certificado',
-    titulo:'Inglés B2', estado:'EF SET',
-    detalle:'EF SET English Certificate: B2 Upper Intermediate.' },
 
   { anio:'2026', escudo:'assets/logos/claudecode.webp', sigla:'AI', tipo:'certificado',
     titulo:'Claude Code in Action', estado:'Anthropic',
     detalle:'Desarrollo de software asistido por IA: la base con la que escribe sus herramientas.' },
 
-  { anio:'2026', escudo:null, sigla:'PR', tipo:'trabajo',
-    titulo:'Practicante ingeniero residente', estado:'Prácticas',
+  { anio:'2026', escudo:'assets/logos/belval.webp', sigla:'BV', tipo:'trabajo',
+    titulo:'Practicante ingeniero residente', estado:'Belval · Prácticas',
     detalle:'Modelado arquitectónico, estructural e hidrosanitario en Revit, cantidades de obra y diseño de elementos puntuales: cubiertas, piscina y escalera metálica.' },
 
-  { anio:'2026', escudo:'assets/marca/v3s.png', sigla:'V3S', tipo:'trabajo',
+  { anio:'2026', escudo:'assets/logos/v3s.webp', sigla:'V3S', tipo:'trabajo',
     titulo:'VISUAL 3D STUDIO', estado:'Fundador',
     detalle:'Estudio propio de render y modelado para arquitectos y constructoras.' },
 
@@ -2337,7 +2807,7 @@ const HITOS = [
     titulo:'STICK INDUSTRIES', estado:'Actual',
     detalle:'Marca personal: modelado y detallado estructural, render y planos, y el software propio — ATLAS, STICK PRO y la STICK SUITE.' },
 
-  { anio:'2026', escudo:null, sigla:'SENA', tipo:'certificado',
+  { anio:'2026', escudo:'assets/logos/sena.webp', sigla:'SENA', tipo:'certificado',
     titulo:'Construcción de pavimento articulado', estado:'120 horas',
     detalle:'Servicio Nacional de Aprendizaje SENA. Aprobado con evaluación Apto.' },
 
@@ -2345,7 +2815,7 @@ const HITOS = [
     titulo:'Especialización en Vías Terrestres', estado:'Cursando',
     detalle:'Universidad Pontificia Bolivariana. Sus talleres se vuelven herramientas en STICK VIAS.' },
 
-  { anio:'Próximo', escudo:null, sigla:'···', tipo:'formacion',
+  { anio:'Próximo', escudo:'assets/logos/estructuras.svg', sigla:'EST', tipo:'formacion',
     titulo:'Especialización en Estructuras', estado:'Proyectada',
     detalle:'Diseño sismorresistente y cimentaciones: el cálculo que ATLAS automatiza, para ampliarlo y responder por sus resultados.' }
 ];
@@ -2384,10 +2854,10 @@ const UTILES = [
 const APPS = [
   { nombre:'ATLAS',     icono:null,                          plataforma:'Escritorio · Python', estado:'v0.29',
     que:'Cálculo estructural según la NSR-10: lee el modelo analizado en ETABS, propone el acero de vigas y columnas, lo deja editar y lo entrega como despiece en DXF y como barras modeladas en Revit.', obra:true,
-    cifras:[['3 596', 'barras a Revit en 17 s'], ['17 804 kg', 'de acero cuantificados en un proyecto'], ['C.21', 'diseño sísmico NSR-10']],
-    capturas:[{ src:'assets/suite/capturas/atlas-revit.webp',   alt:'acero de pórticos modelado en Revit' },
-              { src:'assets/suite/capturas/atlas-viga.webp',    alt:'refuerzo de una viga desde ETABS' },
-              { src:'assets/suite/capturas/atlas-columna.webp', alt:'columna y su diagrama de interacción' }],
+    cifras:[['3 596', 'barras a Revit en 17 s'], ['ETABS → DXF', 'del análisis al plano en un clic'], ['NSR-10', 'C.10, C.11, C.12 y C.21 verificados']],
+    capturas:[{ src:'assets/suite/capturas/atlas-v2/viga.webp',    alt:'viga, envolvente y despiece' },
+              { src:'assets/suite/capturas/atlas-v2/columna.webp', alt:'columna y diagrama P-M' },
+              { src:'assets/suite/capturas/atlas-v2/revit.webp',   alt:'acero 3D en Revit' }],
     partes:['Predimensionamiento', 'Cargas Título B', 'Acero desde ETABS', 'Escaleras', 'Despiece DXF', 'Memoria en Word'] },
   { nombre:'STICK PRO', icono:'assets/suite/stickpro.webp',  plataforma:'Complemento de Revit 2026', estado:'Producto',
     que:'Complemento para Revit 2026 que modela, arma, cuantifica y documenta estructuras de concreto, con la NSR-10 citada en cada regla. Hoy es un producto por suscripción.', obra:true,
@@ -2526,25 +2996,31 @@ repartir(document.getElementById('titular'), 'PORTAFOLIO', 1.2, .06);
    ================================================================= */
 (() => {
   const c = document.getElementById('seda-fondo');
-  if (!c || typeof crearSeda !== 'function') return;
+  if (!c || typeof crearFondoEstrellas !== 'function') return;
   const html = document.documentElement;
   const esClaro = () => html.classList.contains('claro');
   let s = null;
-  try { s = crearSeda(c, { claro: esClaro(), escala: .6 }); } catch (e) { s = null; }
+  try { s = crearFondoEstrellas(c, { claro: false }); } catch (e) { s = null; }
   if (!s) { c.remove(); return; }
   new MutationObserver(() => { s.claro = esClaro(); if (quieto()) pintarFijo(); })
     .observe(html, { attributes:true, attributeFilter:['class'] });
 
   const t0 = performance.now();
-  let id = 0;
-  const intensidad = () => html.classList.contains('puerta') ? 1.05 : (esClaro() ? .32 : .38);
+  let id = 0, ultimoPintado = 0;
+  const intensidad = () => html.classList.contains('puerta') ? 1.05 : (0.96);
   const pintarFijo = () => { s.tam(); s.pintar(3.2, intensidad(), 0); };
+
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => s.tam()).observe(c);
+  } else {
+    addEventListener('resize', () => s.tam(), { passive:true });
+  }
 
   const cuadro = (ahora) => {
     id = 0;
     if (document.hidden) return;
-    if (!document.body.classList.contains('bloqueado')) {
-      s.tam();
+    if (!document.body.classList.contains('bloqueado') && ahora - ultimoPintado >= 24) {
+      ultimoPintado = ahora;
       s.pintar((ahora - t0) / 1000, intensidad(), 0);
     }
     id = requestAnimationFrame(cuadro);
@@ -2553,6 +3029,7 @@ repartir(document.getElementById('titular'), 'PORTAFOLIO', 1.2, .06);
 
   if (quieto()) { pintarFijo(); addEventListener('resize', pintarFijo); }
   else {
+    s.tam();
     arrancar();
     document.addEventListener('visibilitychange', arrancar);
   }
@@ -2611,45 +3088,29 @@ document.getElementById('fono-nav').innerHTML =
    clase la pone un script del `head` antes del primer pintado; aqui solo
    vive el boton que la cambia y lo que hay que recordar.
    ================================================================= */
-const btnTema = document.getElementById('tema');
-const SOL  = '<circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.1M12 19.2v2.1M4.6 4.6l1.5 1.5'
-           + 'M17.9 17.9l1.5 1.5M2.7 12h2.1M19.2 12h2.1M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/>';
-const LUNA = '<path d="M20.4 13.5A8 8 0 0 1 10.5 3.6 8.2 8.2 0 1 0 20.4 13.5z"/>';
-
-function pintarTema() {
-  const claro = document.documentElement.classList.contains('claro');
-  /* El icono dice A DONDE LLEVA, no donde se esta: en oscuro se ofrece el
-     sol. Al reves, la mitad de la gente lo lee como un indicador y no como
-     un boton. */
-  btnTema.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
-      aria-hidden="true">${claro ? LUNA : SOL}</svg>`;
-  const rotulo = claro ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
-  btnTema.setAttribute('aria-label', rotulo);
-  btnTema.title = rotulo;
-  /* La barra del sistema del telefono va a juego, o queda un borde negro
-     sobre una pagina clara. */
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', claro ? '#eef0f4' : '#15161b');
-}
-btnTema.addEventListener('click', () => {
-  document.documentElement.classList.toggle('claro');
-  try { localStorage.setItem('stick-tema',
-        document.documentElement.classList.contains('claro') ? 'claro' : 'oscuro'); } catch (e) {}
-  pintarTema();
-});
-pintarTema();
+/* Modo oscuro unico de estudio */
 
 /* =================================================================
-   VIDRIO — el reflejo sigue al cursor
+   VIDRIO — el reflejo sigue al cursor (con rAF para evitar reflows)
    ================================================================= */
-addEventListener('pointermove', e => {
-  const v = e.target.closest && e.target.closest('.vidrio, .enlace, .salto, .tarjeta-marco');
-  if (!v) return;
-  const c = v.getBoundingClientRect();
-  v.style.setProperty('--mx', `${((e.clientX - c.left) / c.width * 100).toFixed(1)}%`);
-  v.style.setProperty('--my', `${((e.clientY - c.top) / c.height * 100).toFixed(1)}%`);
-}, { passive:true });
+if (matchMedia('(hover: hover)').matches) {
+  let pendReflejo = false, ultEv = null;
+  addEventListener('pointermove', e => {
+    ultEv = e;
+    if (pendReflejo) return;
+    pendReflejo = true;
+    requestAnimationFrame(() => {
+      pendReflejo = false;
+      const ev = ultEv;
+      if (!ev) return;
+      const v = ev.target.closest && ev.target.closest('.vidrio, .enlace, .salto, .tarjeta-marco');
+      if (!v) return;
+      const c = v.getBoundingClientRect();
+      v.style.setProperty('--mx', `${((ev.clientX - c.left) / c.width * 100).toFixed(1)}%`);
+      v.style.setProperty('--my', `${((ev.clientY - c.top) / c.height * 100).toFixed(1)}%`);
+    });
+  }, { passive:true });
+}
 
 /* =================================================================
    VITRINA
@@ -2676,10 +3137,10 @@ const pintarVitrina = (id, lista, prioridad) => {
     </div>
   </article>`).join('');
 };
-pintarVitrina('vitrina', PRINCIPALES, true);
-pintarVitrina('vitrina-est', ESTRUCTURALES, false);
+// vitrina reemplazada por nueva seccion Proyectos
 
-document.getElementById('cuenta-todos').textContent = String(TODOS.length).padStart(2,'0');
+
+
 
 /* =================================================================
    INDICE + FILTROS POR GRUPO
@@ -2877,50 +3338,66 @@ const FLECHA_APP = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" 
 const marcaApp = a => a.icono ? `<img src="${a.icono}" alt="">` : `<i>${a.nombre[0]}</i>`;
 
 document.getElementById('suite-destacadas').innerHTML = APPS.filter(a => a.capturas).map((a, k) => `
-  <article class="destacada${k % 2 ? ' invertida' : ''} asoma">
-    <div class="ventana" data-ventana>
-      <div class="ventana-barra"><i></i><i></i><i></i><span>${a.nombre}</span></div>
-      <div class="ventana-marco">
-        ${a.capturas.map((c, i) => `<img src="${c.src}" alt="${a.nombre} — ${c.alt}" loading="lazy" decoding="async"${i ? '' : ' class="activa"'}>`).join('')}
-        <div class="ventana-puntos">${a.capturas.map((c, i) => `<button type="button" aria-label="${c.alt}"${i ? '' : ' class="activa"'}></button>`).join('')}</div>
+  <article class="suite-apple-card${k % 2 ? ' inv' : ''} asoma">
+    <div class="sa-texto">
+      <div class="sa-kicker">
+        ${a.icono ? `<img src="${a.icono}" alt="">` : ''}
+        <span>${a.plataforma} · ${a.estado}</span>
       </div>
-    </div>
-    <div class="destacada-texto">
-      <div class="kicker">${marcaApp(a)}<span class="plataforma">${a.plataforma} · ${a.estado}</span></div>
       <h3>${a.nombre}</h3>
       <p class="que">${a.que}</p>
-      <div class="destacada-cifras">${a.cifras.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('')}</div>
-      <div class="partes">${a.partes.map(t => `<span>${t}</span>`).join('')}</div>
-      ${a.url ? `<a class="app-abrir" href="${a.url}" target="_blank" rel="noopener">Conocer ${a.nombre} ${FLECHA_APP}</a>` : ''}
+      <div class="sa-cifras">${a.cifras.map(([n, t]) => `<div><b class="mono">${n}</b><span>${t}</span></div>`).join('')}</div>
+      <div class="sa-partes-linea">${a.partes.join(' · ')}</div>
+      ${a.url ? `<div class="sa-acciones"><a class="cf-abrir" href="${a.url}" target="_blank" rel="noopener">Conocer ${a.nombre} ↗</a></div>` : ''}
+    </div>
+    <div class="sa-media" data-sa-media="${k}">
+      <div class="ventana">
+        <div class="ventana-barra"><i></i><i></i><i></i><span>${a.nombre}</span></div>
+        <div class="ventana-marco">
+          ${a.capturas.map((c, i) => `<img src="${c.src}" alt="${a.nombre} — ${c.alt}" loading="lazy" decoding="async"${i ? '' : ' class="activa"'}>`).join('')}
+        </div>
+      </div>
+      <div class="sa-tabs">
+        ${a.capturas.map((c, i) => `<button type="button" data-i="${i}"${i ? '' : ' class="activo"'}>${c.alt}</button>`).join('')}
+      </div>
     </div>
   </article>`).join('');
 
-document.getElementById('suite-resto').innerHTML = APPS.filter(a => !a.capturas).map(a => {
+document.querySelectorAll('[data-sa-media]').forEach(box => {
+  const imgs = [...box.querySelectorAll('.ventana-marco img')];
+  const btns = [...box.querySelectorAll('.sa-tabs button')];
+  let idx = 0, reloj = null;
+  const ir = (n) => {
+    idx = n;
+    imgs.forEach((im, j) => im.classList.toggle('activa', j === n));
+    btns.forEach((b, j) => b.classList.toggle('activo', j === n));
+  };
+  box.querySelector('.sa-tabs').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    clearInterval(reloj); reloj = null;
+    ir(Number(b.dataset.i));
+  });
+  new IntersectionObserver(en => {
+    if (en[0].isIntersecting && !reloj && !quieto()) {
+      reloj = setInterval(() => ir((idx + 1) % imgs.length), 4500);
+    } else if (!en[0].isIntersecting && reloj) {
+      clearInterval(reloj); reloj = null;
+    }
+  }, { threshold: .25 }).observe(box);
+});
+
+const restoEl = document.getElementById('suite-resto');
+restoEl.className = 'eco-grid';
+restoEl.innerHTML = APPS.filter(a => !a.capturas).map(a => {
   const etiqueta = a.url ? 'a' : 'div';
-  return `<${etiqueta} class="app-ficha vidrio asoma"${a.url ? ` href="${a.url}" target="_blank" rel="noopener"` : ''}>
-    <span class="ic">${marcaApp(a)}</span>
-    <span>
-      <span class="cab"><b>${a.nombre}</b><span class="est">${a.estado}</span></span>
-      <p>${a.que}</p>
-      ${a.url ? `<span class="ir">Abrir ${FLECHA_APP}</span>` : ''}
-    </span>
+  return `<${etiqueta} class="eco-app asoma"${a.url ? ` href="${a.url}" target="_blank" rel="noopener"` : ''}>
+    <span class="eco-squircle">${a.icono ? `<img src="${a.icono}" alt="">` : `<i>${a.nombre.slice(0,4)}</i>`}</span>
+    <span class="eco-app-head"><b>${a.nombre}</b><span>${a.estado}</span></span>
+    <p>${a.que}</p>
+    ${a.url ? `<span class="eco-ir">Abrir aplicación ↗</span>` : ''}
   </${etiqueta}>`;
 }).join('');
-
-/* Cada ventana pasa sola entre sus capturas cada 4,5 s mientras se ve; los
-   puntos llevan a una en concreto y la detienen. Quieta con movimiento
-   reducido. */
-document.querySelectorAll('[data-ventana]').forEach(v => {
-  const imgs = [...v.querySelectorAll('.ventana-marco img')];
-  const pts  = [...v.querySelectorAll('.ventana-puntos button')];
-  let i = 0, reloj = null;
-  const ir = n => { i = n; imgs.forEach((im, k) => im.classList.toggle('activa', k === n));
-                    pts.forEach((p, k) => p.classList.toggle('activa', k === n)); };
-  const andar = () => { if (!reloj && !quieto()) reloj = setInterval(() => ir((i + 1) % imgs.length), 4500); };
-  const parar = () => { clearInterval(reloj); reloj = null; };
-  pts.forEach((p, k) => p.addEventListener('click', () => { parar(); ir(k); }));
-  new IntersectionObserver(en => { en[0].isIntersecting ? andar() : parar(); }, { threshold:.3 }).observe(v);
-});
 
 const IG_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
 const WA_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm0 18.15h-.01a8.2 8.2 0 01-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 01-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23a8.2 8.2 0 015.83 2.42 8.18 8.18 0 012.41 5.82c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.43.06-.65.31-.22.25-.85.83-.85 2.03s.87 2.35.99 2.51c.12.17 1.71 2.61 4.15 3.66.58.25 1.03.4 1.39.51.58.19 1.11.16 1.53.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.17-.47-.29z"/></svg>';
@@ -3321,10 +3798,9 @@ function mudarProyecto(slug) {
   const p = TODOS.find(x => x.slug === slug);
   if (!p) return;
   hojaOrigen = null;
-  contenido.style.transition = 'opacity .34s var(--suave), filter .34s var(--suave), transform .34s var(--suave)';
+  contenido.style.transition = 'opacity .28s var(--suave), transform .28s var(--suave)';
   contenido.style.opacity = '0';
-  contenido.style.filter = 'blur(8px)';
-  contenido.style.transform = 'translateY(16px)';
+  contenido.style.transform = 'translate3d(0, 14px, 0)';
   ficha.classList.remove('montada');
   setTimeout(() => {
     pintarFicha(p);
@@ -3332,11 +3808,10 @@ function mudarProyecto(slug) {
     history.replaceState(null, '', '#' + slug);
     requestAnimationFrame(() => {
       contenido.style.opacity = '1';
-      contenido.style.filter = '';
       contenido.style.transform = '';
       ficha.classList.add('montada');
     });
-  }, 350);
+  }, 290);
 }
 
 /* =================================================================
@@ -3459,15 +3934,15 @@ function mostrar(i, dir = 1) {
   if (parado) { if (saliente) saliente.remove(); return; }
 
   capa.animate([
-    { opacity:0, transform:`translateX(${dir * 7}%) scale(.965)`, filter:'blur(14px)' },
-    { opacity:1, transform:'none', filter:'blur(0)' }
-  ], { duration:640, easing:'cubic-bezier(.16,1,.3,1)', fill:'both' });
+    { opacity:0, transform:`translate3d(${dir * 7}%, 0, 0) scale(.965)` },
+    { opacity:1, transform:'none' }
+  ], { duration:520, easing:'cubic-bezier(.16,1,.3,1)', fill:'both' });
 
   if (saliente) {
     saliente.animate([
-      { opacity:1, transform:'none', filter:'blur(0)' },
-      { opacity:0, transform:`translateX(${-dir * 7}%) scale(.965)`, filter:'blur(14px)' }
-    ], { duration:520, easing:'cubic-bezier(.4,0,.2,1)', fill:'both' })
+      { opacity:1, transform:'none' },
+      { opacity:0, transform:`translate3d(${-dir * 7}%, 0, 0) scale(.965)` }
+    ], { duration:420, easing:'cubic-bezier(.4,0,.2,1)', fill:'both' })
       .onfinish = () => saliente.remove();
   }
 
@@ -3643,7 +4118,7 @@ const campo     = document.querySelector('.campo');
 /* `#inicio` entra en la lista: sin el, arriba del todo NINGUNA seccion
    estaba activa y el dock del telefono —que ahora es la unica navegacion
    que hay ahi— se quedaba sin pildora justo en lo primero que se ve. */
-const secciones = [...document.querySelectorAll('#inicio, #proyectos, #estructuras, #sobre, #suite, #contacto')];
+const secciones = [...document.querySelectorAll('#inicio, #proyectos, #sobre, #suite, #contacto')];
 /* Las dos barras —la de arriba y la del telefono— se resaltan juntas: una
    sola lista y un solo sitio donde decidir cual esta activa. */
 const enlacesMenu = [...document.querySelectorAll('.menu a, .fono-nav a')];
@@ -3708,33 +4183,34 @@ function moverParallax(raiz, alto) {
   });
 }
 
+let altoDoc = 1, limitesSecciones = [];
+function medirSecciones() {
+  altoDoc = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  limitesSecciones = secciones.map(s => ({ id: s.id, top: s.offsetTop }));
+}
+addEventListener('load', medirSecciones, { passive:true });
+addEventListener('resize', medirSecciones, { passive:true });
+medirSecciones();
+
 let tickScroll = false, seccionActiva = null;
 addEventListener('scroll', () => {
   if (tickScroll) return;
   tickScroll = true;
   requestAnimationFrame(() => {
     const y = scrollY;
-    const alto = document.documentElement.scrollHeight - innerHeight;
-    avance.style.transform = `scaleX(${alto > 0 ? y / alto : 0})`;
+    const umbral = y + innerHeight * .4;
+    let activa = '';
+    for (let i = 0; i < limitesSecciones.length; i++) {
+      if (limitesSecciones[i].top <= umbral) activa = limitesSecciones[i].id;
+    }
 
-    // El campo se desplaza con la pagina, mas lento. Se mueve el
-    // contenedor —una sola capa ya rasterizada— y no cada masa: tocar
-    // las masas obligaba a rehacer cuatro desenfoques de 72 px por
-    // cuadro, que era el mayor tiron que quedaba.
+    avance.style.transform = `scaleX(${Math.min(1, y / altoDoc)})`;
     campo.style.transform = `translate3d(0, ${Math.min(y * .06, 380).toFixed(1)}px, 0)`;
-
-    // La barra se encoge en cuanto se deja atras la portada
     barra.classList.toggle('compacta', y > innerHeight * .6);
-
-    // La portada se hunde un poco mas lento que la pagina
     if (laminaImg && y < innerHeight * 1.2) {
       laminaImg.style.translate = `0 ${(y * .18).toFixed(1)}px`;
     }
 
-    let activa = '';
-    secciones.forEach(s => { if (s.getBoundingClientRect().top <= innerHeight * .4) activa = s.id; });
-    // La gota solo se mueve cuando cambia la seccion: recolocarla en
-    // cada cuadro obligaba a medir el menu sin que nada hubiera cambiado.
     if (activa !== seccionActiva) {
       seccionActiva = activa;
       resaltar(activa);
@@ -3805,6 +4281,371 @@ function desdeDireccion() {
 }
 addEventListener('load', desdeDireccion);
 addEventListener('hashchange', desdeDireccion);
+
+/* === LOGICA DE FILTRO JERARQUICO (ARQ -> subcategorias | EST -> solo EST) === */
+const PROYECTOS_UNIFICADOS = TODOS;
+const ARQ_LIST = PROYECTOS_UNIFICADOS.filter(p => p.grupo !== 'estructural');
+const EST_LIST = PROYECTOS_UNIFICADOS.filter(p => p.grupo === 'estructural');
+const SUB_ARQ = [
+  { clave:'todas',       nombre:'Todas ARQ' },
+  { clave:'vivienda',    nombre:'Vivienda' },
+  { clave:'corporativo', nombre:'Corporativa' },
+  { clave:'carpinteria', nombre:'Carpintería' }
+];
+
+document.getElementById('cnt-todos').textContent = String(PROYECTOS_UNIFICADOS.length).padStart(2,'0');
+document.getElementById('cnt-arq').textContent   = String(ARQ_LIST.length).padStart(2,'0');
+document.getElementById('cnt-est').textContent   = String(EST_LIST.length).padStart(2,'0');
+
+let discActual = 'todos', subActual = 'todas';
+const filaDisc = document.getElementById('filtro-disc');
+const pildoraF = document.getElementById('f-pildora');
+const filaSub  = document.getElementById('filtro-sub');
+
+function moverPildoraFiltro(inmediato) {
+  const act = filaDisc.querySelector('.f-disc-btn.activo');
+  if (!act) return;
+  if (inmediato) pildoraF.style.transition = 'none';
+  pildoraF.style.setProperty('--fx', act.offsetLeft + 'px');
+  pildoraF.style.setProperty('--fw', act.offsetWidth + 'px');
+  if (inmediato) { void pildoraF.offsetWidth; pildoraF.style.transition = ''; }
+}
+addEventListener('resize', () => moverPildoraFiltro(true), { passive:true });
+
+function obtenerFiltrados() {
+  if (discActual === 'estructural') return EST_LIST;
+  if (discActual === 'arquitectura') {
+    return subActual === 'todas' ? ARQ_LIST : ARQ_LIST.filter(p => p.grupo === subActual);
+  }
+  return PROYECTOS_UNIFICADOS;
+}
+
+function pintarSubfiltro() {
+  filaSub.classList.add('cambiando');
+  setTimeout(() => {
+    if (discActual === 'arquitectura') {
+      filaSub.innerHTML = SUB_ARQ.map(s => {
+        const n = s.clave === 'todas' ? ARQ_LIST.length : ARQ_LIST.filter(p => p.grupo === s.clave).length;
+        return `<button class="f-sub-btn${subActual === s.clave ? ' activo' : ''}" data-sub="${s.clave}">${s.nombre} · ${String(n).padStart(2,'0')}</button>`;
+      }).join('');
+    } else if (discActual === 'estructural') {
+      filaSub.innerHTML = `<div class="est-cinta-info"><span class="est-dot"></span>Ingeniería Estructural · NSR-10 · Revit · ETABS · ATLAS · ${EST_LIST.length} proyectos</div>`;
+    } else {
+      filaSub.innerHTML = `<span class="mono" style="font-size:.58rem; letter-spacing:.14em; color:var(--debil); text-transform:uppercase">Mostrando ${PROYECTOS_UNIFICADOS.length} proyectos (${ARQ_LIST.length} Arquitectura + ${EST_LIST.length} Estructuras)</span>`;
+    }
+    filaSub.classList.remove('cambiando');
+  }, 120);
+}
+
+function aplicarAmbienteFiltro(disc) {
+  const f = disc || 'todos';
+  document.documentElement.dataset.filtro = f;
+  window.dispatchEvent(new CustomEvent('filtroCambiado', { detail: { filtro: f } }));
+}
+
+filaDisc.addEventListener('click', e => {
+  const b = e.target.closest('.f-disc-btn');
+  if (!b) return;
+  discActual = b.dataset.disc;
+  subActual = 'todas';
+  filaDisc.dataset.disc = discActual;
+  filaDisc.querySelectorAll('.f-disc-btn').forEach(x => x.classList.toggle('activo', x === b));
+  aplicarAmbienteFiltro(discActual);
+  moverPildoraFiltro(false);
+  pintarSubfiltro();
+  renderShowcase(obtenerFiltrados());
+});
+
+filaSub.addEventListener('click', e => {
+  const b = e.target.closest('.f-sub-btn');
+  if (!b) return;
+  subActual = b.dataset.sub;
+  filaSub.querySelectorAll('.f-sub-btn').forEach(x => x.classList.toggle('activo', x === b));
+  renderShowcase(obtenerFiltrados());
+});
+
+aplicarAmbienteFiltro(discActual);
+moverPildoraFiltro(true);
+pintarSubfiltro();
+
+
+const root = document.getElementById('proy-stage-root');
+let cfLista = [], cfIdx = 0;
+
+function renderShowcase(lista) {
+  cfLista = lista;
+  // Empezar centrado cuando hay 3+ proyectos para ver vecinos a ambos lados
+  cfIdx = lista.length >= 3 ? Math.floor((lista.length - 1) / 2) : 0;
+  const pc = document.getElementById('proy-count');
+  if (pc) pc.textContent = `${String(lista.length).padStart(2,'0')} proyectos`;
+  root.innerHTML = `
+    <div class="cf-stage" id="cf-stage">
+      <div class="cf-track" id="cf-track">
+        ${lista.map((p, i) => `
+          <article class="cf-card${p.lamina ? ' lamina' : ''}${p.grupo === 'estructural' ? ' est' : ' arq'}" data-i="${i}">
+            <img src="${ruta(p.arch, p.portada)}" srcset="${juego(p.arch, p.portada)}" sizes="(max-width:760px) 80vw, 48vw" alt="${p.titulo}" loading="${i < 5 ? 'eager' : 'lazy'}">
+            <div class="cf-card-cap">
+              <div>
+                <span class="badge-disc ${p.grupo === 'estructural' ? 'est' : 'arq'}">${p.grupo === 'estructural' ? 'EST · NSR-10' : 'ARQ · ' + p.tipo}</span>
+                <h3 style="margin-top:.35rem">${p.titulo}</h3>
+              </div>
+              <span class="mono" style="font-size:.66rem; opacity:.82">${String(i+1).padStart(2,'0')} / ${String(lista.length).padStart(2,'0')}</span>
+            </div>
+          </article>
+        `).join('')}
+      </div>
+    </div>
+    <div class="cf-info vidrio" id="cf-info"></div>
+  `;
+
+  const stage = document.getElementById('cf-stage');
+  const cards = [...stage.querySelectorAll('.cf-card')];
+  const info  = document.getElementById('cf-info');
+
+  const posicionar = () => {
+    const pasoX = innerWidth < 700 ? 150 : 290;
+    const n = cfLista.length;
+    const mitad = Math.floor(n / 2);
+    cards.forEach((c, i) => {
+      let d = i - cfIdx;
+      if (n >= 3) {
+        d = ((d + n * 2 + mitad) % n) - mitad;
+      }
+      const abs = Math.abs(d);
+      if (abs > 3) {
+        c.style.opacity = '0';
+        c.style.pointerEvents = 'none';
+        c.style.transform = `translate3d(${d * pasoX}px, 0, -500px) scale(.65)`;
+        c.classList.remove('centro');
+        return;
+      }
+      const x = d * pasoX;
+      const z = -abs * 150;
+      const rot = Math.max(-38, Math.min(38, -d * 24));
+      const sc = d === 0 ? 1 : Math.max(.72, 1 - abs * .13);
+      c.style.zIndex = String(20 - abs);
+      c.style.opacity = d === 0 ? '1' : String(Math.max(.32, 1 - abs * .26));
+      c.style.pointerEvents = 'auto';
+      c.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${rot}deg) scale(${sc})`;
+      c.classList.toggle('centro', d === 0);
+    });
+
+    const p = cfLista[cfIdx];
+    if (!p) return;
+    const nPiezas = p.piezas.length + (p.extra ? p.extra.length : 0);
+    const dotCls = p.grupo === 'estructural' ? 'est' : (p.estado.toLowerCase().includes('curso') ? 'curso' : '');
+    info.innerHTML = `
+      <div class="cf-info-txt">
+        <div class="cf-meta-linea">
+          <span class="cf-dot ${dotCls}"></span>
+          <span>${p.grupo === 'estructural' ? 'Estructuras NSR-10' : p.tipo}</span>
+          <span>·</span>
+          <span>${p.lugar}</span>
+          <span>·</span>
+          <span>${p.anio}</span>
+          <span>·</span>
+          <span>${nPiezas} piezas</span>
+        </div>
+        <h3>${p.titulo}</h3>
+        <p>${p.texto}</p>
+        ${p.alcance ? `<div class="cf-alcance-linea">${p.alcance.join(' · ')}</div>` : ''}
+      </div>
+      <div class="cf-lado-der">
+        <div class="cf-seg">
+          <button class="cf-nav-btn" id="cf-prev" aria-label="Anterior">←</button>
+          <span class="cf-seg-cnt">${String(cfIdx+1).padStart(2,'0')} / ${String(cfLista.length).padStart(2,'0')}</span>
+          <button class="cf-nav-btn" id="cf-next" aria-label="Siguiente">→</button>
+        </div>
+        <button class="cf-abrir" id="cf-open">Explorar →</button>
+      </div>
+    `;
+    document.getElementById('cf-prev').onclick = () => ir(cfIdx - 1);
+    document.getElementById('cf-next').onclick = () => ir(cfIdx + 1);
+    document.getElementById('cf-open').onclick = () => abrirFicha(p.slug, cards[cfIdx]);
+  };
+
+  const ir = (n) => {
+    cfIdx = (n + cfLista.length) % cfLista.length;
+    posicionar();
+  };
+
+  let startX = null, moved = false;
+  stage.addEventListener('pointerdown', e => { startX = e.clientX; moved = false; stage.classList.add('drag'); });
+  stage.addEventListener('pointermove', e => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 42) {
+      moved = true;
+      ir(cfIdx + (dx < 0 ? 1 : -1));
+      startX = e.clientX;
+    }
+  });
+  stage.addEventListener('pointerup', () => { startX = null; stage.classList.remove('drag'); });
+  stage.addEventListener('click', e => {
+    if (moved) return;
+    const c = e.target.closest('.cf-card');
+    if (!c) return;
+    const idx = Number(c.dataset.i);
+    if (idx === cfIdx) abrirFicha(cfLista[idx].slug, c);
+    else ir(idx);
+  });
+
+  posicionar();
+}
+renderShowcase(obtenerFiltrados());
+
+/* === FICHA MODERNA APPLE CASE STUDY === */
+pintarFicha = function(p) {
+  const i      = TODOS.findIndex(x => x.slug === p.slug);
+  const previo = TODOS[(i - 1 + TODOS.length) % TODOS.length];
+  const sigue  = TODOS[(i + 1) % TODOS.length];
+  const resto  = p.piezas.filter(n => n !== p.portada);
+  const extra  = p.extra || [];
+  const total  = p.piezas.length + extra.length;
+
+  fichaNombre.textContent = p.titulo;
+  aplicarTinte(p.slug);
+
+  let k = 0;
+  const filas = repartirFilas(resto.length).map(tam => {
+    const trozo = resto.slice(k, k + tam);
+    const html = trozo.map(n => {
+      const idx = k++;
+      return `<figure data-k="${idx}">
+                <img src="${ruta(p.arch, n)}" srcset="${juego(p.arch, n)}"
+                     sizes="${tam === 1 ? '100vw' : '50vw'}"
+                     alt="${p.titulo} — imagen ${idx + 1}" loading="lazy" decoding="async">
+                <figcaption>${String(idx + 2).padStart(2,'0')} / ${String(p.piezas.length).padStart(2,'0')}</figcaption>
+              </figure>`;
+    }).join('');
+    return `<div class="fila ${tam === 1 ? 'unica' : 'doble'}">${html}</div>`;
+  }).join('');
+
+  contenido.innerHTML = `
+    <div class="ficha-hero-wrap entra">
+      <div class="ficha-principal${p.lamina ? ' lamina' : ''}">
+        <button class="ficha-zoom-pill" id="ficha-zoom-hero" type="button">Ampliar portada ↗</button>
+        <img src="${ruta(p.arch, p.portada)}" srcset="${juego(p.arch, p.portada)}" sizes="100vw" alt="${p.titulo}">
+        <div class="ficha-portada-texto">
+          <div class="tipo mono">${p.grupo === 'estructural' ? 'Ingeniería NSR-10 · ' : ''}${p.tipo}</div>
+          <h2><span>${p.titulo}</span></h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="ficha-editorial entra">
+      <div class="fe-texto">
+        <h4>Sobre el proyecto</h4>
+        <p>${p.texto}</p>
+        ${p.alcance ? `<ul class="fe-alcance-lista">${p.alcance.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+        ${p.enlace ? `<div style="margin-top:1.4rem"><a class="cf-abrir" href="${p.enlace.url}" target="_blank" rel="noopener">${p.enlace.rotulo} ↗</a></div>` : ''}
+      </div>
+      <div class="fe-specs">
+        <div class="fe-spec-row"><small>Ubicación</small><b>${p.lugar}</b></div>
+        <div class="fe-spec-row"><small>Año · Estado</small><b class="mono">${p.anio} · ${p.estado}</b></div>
+        <div class="fe-spec-row"><small>Disciplina</small><b>${p.grupo === 'estructural' ? 'Estructuras NSR-10' : 'Arquitectura'}</b></div>
+        <div class="fe-spec-row">
+          <small>${p.grupo === 'estructural' ? 'Láminas y vistas' : 'Archivo'}</small>
+          <div class="conteo" style="gap:.65rem">
+            <b class="mono" id="aro-cifra">00</b>
+            <div class="aro" style="width:42px; height:42px">
+              <svg viewBox="0 0 60 60">
+                <circle class="pista" cx="30" cy="30" r="27"></circle>
+                <circle class="arco"  cx="30" cy="30" r="27"
+                        stroke-dasharray="169.6" stroke-dashoffset="169.6" id="aro-arco"></circle>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="galeria${p.lamina ? ' laminas' : ''}" id="galeria">${filas}</div>
+
+    ${extra.length ? `
+      <div class="mas-filo" id="mas-filo">
+        <span class="raya"></span>
+        <span class="marca-mas mono"><span class="cruz"></span>${String(extra.length).padStart(2,'0')}</span>
+        <span class="raya der"></span>
+      </div>
+      <div class="tira-extra" id="tira-extra">
+        ${extra.map((n, j) => `
+          <figure data-k="${j}" style="transition-delay:${(Math.min(j,8) * .06).toFixed(2)}s">
+            <img src="${ruta(p.arch, n)}" srcset="${juego(p.arch, n)}" sizes="30vw"
+                 alt="${p.titulo} — adicional ${j + 1}" loading="lazy" decoding="async">
+          </figure>`).join('')}
+      </div>` : ''}
+
+    <div class="ficha-navegar">
+      <button class="salto-card asoma" data-proyecto="${previo.slug}">
+        <img src="assets/renders/${clave(previo.arch, previo.portada)}@sm.webp" alt="${previo.titulo}" loading="lazy">
+        <div>
+          <small>← Proyecto anterior</small>
+          <strong>${previo.titulo}</strong>
+          <span>${previo.tipo}</span>
+        </div>
+      </button>
+      <button class="salto-card asoma" style="--r:.08s" data-proyecto="${sigue.slug}">
+        <img src="assets/renders/${clave(sigue.arch, sigue.portada)}@sm.webp" alt="${sigue.titulo}" loading="lazy">
+        <div>
+          <small>Siguiente proyecto →</small>
+          <strong>${sigue.titulo}</strong>
+          <span>${sigue.tipo}</span>
+        </div>
+      </button>
+    </div>`;
+
+  const todasGal = [p.portada, ...resto].map(n => ruta2x(p.arch, n));
+  contenido.querySelector('#galeria').dataset.orden = JSON.stringify(resto.map(n => ruta2x(p.arch, n)));
+  const tira = contenido.querySelector('#tira-extra');
+  if (tira) tira.dataset.orden = JSON.stringify(extra.map(n => ruta2x(p.arch, n)));
+  const btnHeroZoom = contenido.querySelector('#ficha-zoom-hero');
+  if (btnHeroZoom) {
+    btnHeroZoom.addEventListener('click', () => {
+      galeria = todasGal;
+      escena.innerHTML = ''; capaViva = null;
+      visor.classList.add('abierto');
+      mostrar(0);
+    });
+  }
+
+  const cifra = contenido.querySelector('#aro-cifra');
+  let contado = false;
+  function contar() {
+    if (contado) return; contado = true;
+    if (quieto()) { cifra.textContent = String(total).padStart(2,'0'); return; }
+    const t0 = performance.now(), dur = 950;
+    const paso = a => {
+      const t = Math.min(1, (a - t0) / dur);
+      cifra.textContent = String(Math.round(total * (1 - Math.pow(1 - t, 3)))).padStart(2,'0');
+      if (t < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }
+
+  const obs = new IntersectionObserver(en => {
+    en.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('dentro', 'visible');
+      else if (e.intersectionRatio === 0) e.target.classList.remove('dentro', 'visible');
+    });
+  }, { root: ficha, threshold: [0, .1] });
+  contenido.querySelectorAll('.galeria figure').forEach(f => obs.observe(f));
+  const filo = contenido.querySelector('#mas-filo');
+  if (filo) obs.observe(filo);
+  if (tira) obs.observe(tira);
+  contenido.querySelectorAll('.asoma').forEach(el => obs.observe(el));
+
+  const obsCinta = new IntersectionObserver(en => {
+    en.forEach(e => { if (e.isIntersecting) { contar(); obsCinta.unobserve(e.target); } });
+  }, { root: ficha, threshold: .25 });
+  const bentoEl = contenido.querySelector('.ficha-editorial');
+  if (bentoEl) obsCinta.observe(bentoEl);
+
+  ficha.dataset.total = total;
+  proyectoActual = p;
+  actualizarGlobo();
+};
+
 </script>
 
 </body>

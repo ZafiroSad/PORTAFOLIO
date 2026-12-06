@@ -60,7 +60,7 @@ void main(){
 
   g.crearSeda = function (canvas, op) {
     op = op || {};
-    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreserveDrawingBuffer: true });
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
     if (!gl) return null;
     const sh = (t, s) => {
       const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
@@ -82,10 +82,12 @@ void main(){
 
     function tam() {
       const r = Math.min(devicePixelRatio || 1, 1.5) * escala;
-      const w = Math.max(2, Math.round(canvas.clientWidth * r));
-      const h = Math.max(2, Math.round(canvas.clientHeight * r));
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      const w = Math.max(2, Math.round((canvas.clientWidth || window.innerWidth) * r));
+      const h = Math.max(2, Math.round((canvas.clientHeight || window.innerHeight) * r));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w; canvas.height = h;
+        gl.viewport(0, 0, w, h);
+      }
     }
     function pintar(t, intensidad, desp) {
       gl.uniform2f(uR, canvas.width, canvas.height);
