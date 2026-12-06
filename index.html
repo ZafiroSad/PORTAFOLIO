@@ -1861,10 +1861,11 @@ a.app-ficha:hover { transform:translateY(-3px); }
   box-shadow:0 12px 30px -18px rgba(21,22,27,.18);
 }
 .f-pildora {
-  position:absolute; top:.35rem; bottom:.35rem; left:0; border-radius:999px;
+  position:absolute; top:0; left:0; border-radius:999px;
   background:var(--tinta); pointer-events:none; z-index:0;
-  width:var(--fw, 0px); transform:translate3d(var(--fx, 0px), 0, 0);
-  transition:transform .42s var(--resorte), width .42s var(--resorte), background .3s;
+  width:var(--fw, 0px); height:var(--fh, calc(100% - .7rem));
+  transform:translate3d(var(--fx, 0px), var(--fy, .35rem), 0);
+  transition:transform .42s var(--resorte), width .42s var(--resorte), height .42s var(--resorte), background .3s;
 }
 .filtro-fila-1[data-disc="arquitectura"] .f-pildora { background:#dcc3a1; box-shadow:0 0 24px -4px rgba(220,195,161,.55); }
 .filtro-fila-1[data-disc="estructural"] .f-pildora { background:#38bdf8; box-shadow:0 0 24px -4px rgba(56,189,248,.55); }
@@ -1875,6 +1876,11 @@ a.app-ficha:hover { transform:translateY(-3px); }
   color:var(--tenue); transition:color .25s var(--suave);
 }
 .f-disc-btn:hover { color:var(--tinta); }
+@media (max-width:560px) {
+  .filtro-fila-1 { width:100%; flex-wrap:nowrap; gap:.15rem; }
+  .f-disc-btn { flex:1 1 auto; justify-content:center; padding:.66rem .5rem; font-size:.54rem; letter-spacing:.08em; gap:.3rem; }
+  .f-disc-btn .cnt { display:none; }
+}
 .f-disc-btn.activo { color:var(--contratinta); }
 .filtro-fila-1[data-disc="arquitectura"] .f-disc-btn.activo { color:#1a150e; }
 .filtro-fila-1[data-disc="estructural"] .f-disc-btn.activo { color:#04111a; }
@@ -4308,6 +4314,8 @@ function moverPildoraFiltro(inmediato) {
   if (inmediato) pildoraF.style.transition = 'none';
   pildoraF.style.setProperty('--fx', act.offsetLeft + 'px');
   pildoraF.style.setProperty('--fw', act.offsetWidth + 'px');
+  pildoraF.style.setProperty('--fy', act.offsetTop + 'px');
+  pildoraF.style.setProperty('--fh', act.offsetHeight + 'px');
   if (inmediato) { void pildoraF.offsetWidth; pildoraF.style.transition = ''; }
 }
 addEventListener('resize', () => moverPildoraFiltro(true), { passive:true });

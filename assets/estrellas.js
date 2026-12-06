@@ -11,10 +11,10 @@
 
     // 1. Pre-renderizar 4 sprites opticos de estrellas segun temperatura espectral
     const TEMPERATURAS = [
-      [255, 255, 255], // A: blanco estelar puro
-      [196, 222, 255], // O/B: blanco azulado brillante
-      [255, 238, 206], // G: blanco calido solar
-      [255, 214, 168]  // K: ambar suave
+      [255, 255, 255], // blanco puro
+      [226, 230, 238], // gris frio muy tenue
+      [244, 240, 232], // blanco calido apenas perceptible
+      [232, 222, 208]  // gris arena tenue
     ];
 
     const SPRITE_SZ = 48;
@@ -86,54 +86,91 @@
       tinte[i] = ft < 0.55 ? 0 : (ft < 0.78 ? 1 : (ft < 0.92 ? 2 : 3));
     }
 
-    // 3. Textura de polvo galactico / Via Lactea organica en canvas offscreen (sin cuadros pixelados)
+    // 3. Via Lactea en escala de grises: banda diagonal con nucleo luminoso, nubes de
+    //    polvo oscuro que la cortan y miles de estrellas minusculas concentradas en ella.
+    const DW = 1024, DH = 640;
     const dustCanvas = document.createElement('canvas');
-    dustCanvas.width = 720;
-    dustCanvas.height = 450;
+    dustCanvas.width = DW;
+    dustCanvas.height = DH;
     const dctx = dustCanvas.getContext('2d');
+    const rnd = (n, k) => { const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
     if (dctx) {
-      dctx.clearRect(0, 0, 720, 450);
-      for (let i = 0; i < 42; i++) {
-        const s1 = Math.sin(i * 14.37 + 0.4) * 43758.5453;
-        const s2 = Math.sin(i * 39.81 + 2.1) * 43758.5453;
-        const p = s1 - Math.floor(s1);
-        const q = s2 - Math.floor(s2);
-        const gx = 50 + p * 620;
-        const gy = 380 - p * 300 + (q - 0.5) * 115;
-        const rad = 75 + q * 125;
-        const gr = dctx.createRadialGradient(gx, gy, 0, gx, gy, rad);
-        const a = 0.016 + q * 0.020;
-        gr.addColorStop(0, `rgba(216, 228, 248, ${a.toFixed(3)})`);
-        gr.addColorStop(0.55, `rgba(145, 170, 212, ${(a * 0.42).toFixed(3)})`);
-        gr.addColorStop(1, 'rgba(0,0,0,0)');
-        dctx.fillStyle = gr;
-        dctx.fillRect(0, 0, 720, 450);
+      dctx.clearRect(0, 0, DW, DH);
+      // eje de la banda: de abajo-izquierda a arriba-derecha
+      const bx = (u) => DW * (-0.05 + 1.1 * u);
+      const by = (u) => DH * (0.86 - 0.70 * u) + Math.sin(u * 7.3) * DH * 0.035;
+      // 3a. resplandor difuso (muchas manchas grises grandes y suaves)
+      for (let i = 0; i < 70; i++) {
+        const u = rnd(i, 1);
+        const off = (rnd(i, 2) - 0.5) * 0.5 * (rnd(i, 3) + 0.4) * DH * 0.42;
+        const x = bx(u) - off * 0.55, y = by(u) + off;
+        const r = DH * (0.12 + rnd(i, 4) * 0.20);
+        const nucleo = Math.exp(-Math.pow((u - 0.52) / 0.24, 2)); // mas brillo hacia el centro
+        const a = (0.012 + rnd(i, 5) * 0.020) * (0.45 + nucleo * 1.25);
+        const g = dctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, 'rgba(214,214,212,' + a.toFixed(4) + ')');
+        g.addColorStop(0.55, 'rgba(160,160,158,' + (a * 0.38).toFixed(4) + ')');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        dctx.fillStyle = g;
+        dctx.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      // 3b. nubes de polvo oscuro que abren grietas en la banda
+      dctx.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < 46; i++) {
+        const u = 0.08 + rnd(i, 11) * 0.84;
+        const off = (rnd(i, 12) - 0.5) * DH * 0.16;
+        const x = bx(u) - off * 0.55, y = by(u) + off;
+        const rx = DH * (0.018 + rnd(i, 13) * 0.045), ry = rx * (0.3 + rnd(i, 14) * 0.45);
+        const ang = -0.66 + (rnd(i, 15) - 0.5) * 0.7;
+        dctx.save();
+        dctx.translate(x, y); dctx.rotate(ang); dctx.scale(1, ry / rx);
+        const g = dctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        g.addColorStop(0, 'rgba(0,0,0,' + (0.16 + rnd(i, 16) * 0.26).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        dctx.fillStyle = g;
+        dctx.fillRect(-rx, -rx, rx * 2, rx * 2);
+        dctx.restore();
+      }
+      dctx.globalCompositeOperation = 'source-over';
+      // 3c. polvo de estrellas diminutas dentro de la banda
+      for (let i = 0; i < 2600; i++) {
+        const u = rnd(i, 21);
+        const gauss = (rnd(i, 22) + rnd(i, 23) + rnd(i, 24) - 1.5) * 0.9; // campana
+        const off = gauss * DH * 0.2;
+        const x = bx(u) - off * 0.55, y = by(u) + off;
+        const nucleo = Math.exp(-Math.pow((u - 0.52) / 0.3, 2));
+        const a = (0.10 + rnd(i, 25) * 0.46) * (0.45 + nucleo * 0.75);
+        const tono = 190 + Math.floor(rnd(i, 26) * 65);
+        dctx.fillStyle = 'rgba(' + tono + ',' + tono + ',' + (tono - 4) + ',' + a.toFixed(3) + ')';
+        const sz = rnd(i, 27) > 0.93 ? 1.6 : 0.9;
+        dctx.fillRect(x, y, sz, sz);
       }
     }
 
     let w = 2, h = 2, dpr = 1;
+    let movil = false; // pantallas angostas: estrellas mas pequenas y sin cruces grandes
     function tam() {
       dpr = Math.min(devicePixelRatio || 1, 1.35);
       const cw = canvas.clientWidth || window.innerWidth;
       const ch = canvas.clientHeight || window.innerHeight;
       const nw = Math.max(2, Math.round(cw * dpr));
       const nh = Math.max(2, Math.round(ch * dpr));
+      movil = cw < 700;
       if (canvas.width !== nw || canvas.height !== nh) {
         canvas.width = w = nw;
         canvas.height = h = nh;
       }
     }
 
-    // Color atmosferico segun filtro activo (interpolado suavemente en tiempo real)
+    // Tinte segun filtro: apenas perceptible. La base siempre es gris neutro.
     const FILTROS_RGB = {
-      todos:        [108, 138, 198],
-      arquitectura: [220, 195, 161], // Beige calido arquitectonico
-      estructural:  [56,  189, 248]  // Azul estructural NSR-10
+      todos:        [150, 150, 150],
+      arquitectura: [168, 156, 140], // gris con un rastro calido
+      estructural:  [140, 150, 162]  // gris con un rastro frio
     };
     let filtroActual = (document.documentElement.dataset && document.documentElement.dataset.filtro) || 'todos';
-    let nebR = 108, nebG = 138, nebB = 198;
     const targetInit = FILTROS_RGB[filtroActual] || FILTROS_RGB.todos;
-    nebR = targetInit[0]; nebG = targetInit[1]; nebB = targetInit[2];
+    let nebR = targetInit[0], nebG = targetInit[1], nebB = targetInit[2];
 
     const onFiltro = (e) => {
       filtroActual = (e && e.detail && e.detail.filtro) || (document.documentElement.dataset.filtro) || 'todos';
@@ -177,9 +214,9 @@
 
       // Cielo profundo fotografico (negro calido/frio muy sutil hacia el horizonte)
       const cielo = ctx.createLinearGradient(0, 0, 0, h);
-      cielo.addColorStop(0, '#020306');
-      cielo.addColorStop(0.65, '#04050a');
-      cielo.addColorStop(1, `rgba(${Math.round(nr*0.09)},${Math.round(ng*0.09)},${Math.round(nb*0.12)},1)`);
+      cielo.addColorStop(0, '#000000');
+      cielo.addColorStop(0.6, '#030303');
+      cielo.addColorStop(1, `rgb(${Math.round(nr*0.035)},${Math.round(ng*0.035)},${Math.round(nb*0.035)})`);
       ctx.fillStyle = cielo;
       ctx.fillRect(0, 0, w, h);
 
@@ -190,7 +227,7 @@
 
       // Banda de la Via Lactea con ligero paralaje profundo
       ctx.save();
-      ctx.globalAlpha = Math.min(0.9, 0.72 * inten);
+      ctx.globalAlpha = Math.min(1, 0.95 * inten);
       const dOffX = -yaw * w * 0.14;
       const dOffY = -pitch * h * 0.14 - (curScroll * 0.018 % (h * 0.2));
       ctx.drawImage(dustCanvas, dOffX - w * 0.08, dOffY - h * 0.08, w * 1.16, h * 1.16);
@@ -200,8 +237,8 @@
       const ax = cx - sinY * w * 0.26;
       const ay = cy - sinP * h * 0.24;
       const neb = ctx.createRadialGradient(ax, ay, 0, ax, ay, Math.max(w, h) * 0.76);
-      neb.addColorStop(0.0, `rgba(${nr},${ng},${nb},${(0.145 * inten).toFixed(3)})`);
-      neb.addColorStop(0.42, `rgba(${nr},${ng},${nb},${(0.055 * inten).toFixed(3)})`);
+      neb.addColorStop(0.0, `rgba(${nr},${ng},${nb},${(0.05 * inten).toFixed(3)})`);
+      neb.addColorStop(0.42, `rgba(${nr},${ng},${nb},${(0.02 * inten).toFixed(3)})`);
       neb.addColorStop(1.0, 'rgba(2,3,6,0)');
       ctx.fillStyle = neb;
       ctx.fillRect(0, 0, w, h);
@@ -210,7 +247,7 @@
       const mxPx = curMX * w, myPx = curMY * h;
       if (punteroActivo) {
         const halo = ctx.createRadialGradient(mxPx, myPx, 0, mxPx, myPx, 220 * dpr);
-        halo.addColorStop(0, `rgba(${nr},${ng},${nb},${(0.075 * inten).toFixed(3)})`);
+        halo.addColorStop(0, `rgba(${nr},${ng},${nb},${(0.03 * inten).toFixed(3)})`);
         halo.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = halo;
         ctx.fillRect(0, 0, w, h);
@@ -236,7 +273,8 @@
       const radioInteraccion2 = (145 * dpr) * (145 * dpr);
       const dzBase = dt * 0.036 + dScroll * 0.00048;
 
-      for (let i = 0; i < N; i++) {
+      const NN = movil ? 300 : N;
+      for (let i = 0; i < NN; i++) {
         sz[i] -= dzBase;
         if (sz[i] < 0.16) sembrar(i, 1.83);
         else if (sz[i] > 1.85) sembrar(i, 0.18);
@@ -277,7 +315,7 @@
         const alpha = Math.min(1, (0.28 + Math.pow(cercaNorm, 1.1) * 0.72) * fadeLejos * centelleo * boost * Math.min(1.18, inten));
         if (alpha < 0.03) continue;
 
-        const sprSize = (2.6 + Math.pow(cercaNorm, 1.45) * 14.5) * mag[i] * dpr * (bajoCursor ? 1.18 : 1);
+        const sprSize = (2.6 + Math.pow(cercaNorm, 1.45) * 14.5) * mag[i] * dpr * (bajoCursor ? 1.18 : 1) * (movil ? 0.6 : 1);
 
         // Micro-estela sutil solo cuando el usuario desplaza la pagina rapido
         if (Math.abs(dScroll) > 6 && cercaNorm > 0.45) {
@@ -285,7 +323,7 @@
           const ox = cx + rx * (fov / (rz + lag));
           const oy = cy + ry * (fov / (rz + lag));
           ctx.globalAlpha = alpha * 0.28;
-          ctx.strokeStyle = `rgb(${nr},${ng},${nb})`;
+          ctx.strokeStyle = 'rgb(210,210,210)';
           ctx.lineWidth = Math.max(0.6, sprSize * 0.09);
           ctx.beginPath();
           ctx.moveTo(ox, oy);
@@ -297,7 +335,7 @@
         ctx.drawImage(sprites[tinte[i]], px - sprSize * 0.5, py - sprSize * 0.5, sprSize, sprSize);
 
         // Picos de difraccion delicados SOLO en estrellas de primera magnitud
-        if ((mag[i] > 1.95 && cercaNorm > 0.58) || (bajoCursor && mag[i] > 1.3)) {
+        if (!movil && ((mag[i] > 1.95 && cercaNorm > 0.58) || (bajoCursor && mag[i] > 1.3))) {
           const cruz = sprSize * 0.92;
           ctx.globalAlpha = alpha * 0.34;
           ctx.strokeStyle = '#ffffff';
@@ -324,7 +362,7 @@
         const fade = Math.sin(p * Math.PI);
         const lg = ctx.createLinearGradient(sxp, syp, sxp + tailX, syp + tailY);
         lg.addColorStop(0, `rgba(244,248,255,${(0.72 * fade * inten).toFixed(3)})`);
-        lg.addColorStop(0.4, `rgba(${nr},${ng},${nb},${(0.32 * fade * inten).toFixed(3)})`);
+        lg.addColorStop(0.4, `rgba(200,200,200,${(0.30 * fade * inten).toFixed(3)})`);
         lg.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.strokeStyle = lg;
         ctx.lineWidth = 1.25 * dpr;
